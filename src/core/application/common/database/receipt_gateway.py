@@ -23,10 +23,9 @@ class ReceiptDBGatewayI(Protocol):
 
     async def fetch_many(
         self,
-        /,
         limit: int,
         cursor: ReceiptID | None = None,
-        **filters: Unpack[ManyReceiptFilters]
+        **filters: Unpack[ManyReceiptFilters],
     ) -> Sequence[Receipt]:
         """Fetch receipts starting from the cursor receipt.
         Returns an empty sequence when none are found.
