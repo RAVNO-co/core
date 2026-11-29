@@ -58,3 +58,4 @@ runs:
         python-version: ${{ inputs.python-version }}
         cache: "poetry"
     -  run: poetry install
+       shell: bash
