@@ -65,14 +65,10 @@ jobs:
         with:
           path: .pytest_cache
           key: ${{ runner.os }}-pytest-${{ hashFiles('pyproject.toml', 'poetry.lock') }}
-      # - uses: $/.github/actions/setup-poetry
-      #   with: 
-      #     python-version: ${{ env.PYTHON_VERSION }}
-      #     poetry-version: ${{ env.POETRY_VERSION }}
-      - uses: actions/setup-python@v7
-        with:
-          python-version: ${{ inputs.python-version }}
-          cache: "poetry"
+      - uses: $/.github/actions/setup-poetry
+        with: 
+          python-version: ${{ env.PYTHON_VERSION }}
+          poetry-version: ${{ env.POETRY_VERSION }}
       - run: |
           pipx install --force poetry==${{ env.POETRY_VERSION }}
       - run: |
