@@ -49,10 +49,10 @@ runs:
         steps.use-venv-cache.outputs.cache-hit != 'true'
 
       run: |
-        pipx install --force poetry==${INPUTS_POETRY_VERSION}
+        pipx install --force poetry==${POETRY_VERSION}
       shell: bash
       env:
-        INPUTS_POETRY_VERSION: ${{ inputs.poetry-version }}
+        POETRY_VERSION: ${{ inputs.poetry-version }}
     - uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}
