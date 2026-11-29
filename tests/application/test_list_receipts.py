@@ -22,7 +22,7 @@ def input_dto(receipt: Receipt) -> ListReceiptDTO:
     return ListReceiptDTO(cursor=receipt.id, limit=1)
 
 
-async def test_list_normal(
+async def test_list_receipts(
     receipt: Receipt,
     receipt_db_gateway: ReceiptDBGatewayI,
     input_dto: ListReceiptDTO,
