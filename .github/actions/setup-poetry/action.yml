@@ -34,14 +34,14 @@ runs:
       uses: actions/cache@v6
       with:
         path: "${{ steps.find-pipx.outputs.pipx-bins-path }}/poetry"
-        key: ${{ env.ImageOS }}-${{ env.ImageVersion }}-poetry-${{ inputs.poetry-version }}-${{ inputs.python-version }}
+        key: ${{ env.ImageOS }}-${{ env.ImageVersion }}-poetry-${{ inputs.poetry-version }}-python-${{ inputs.python-version }}
 
     - if: steps.find-pipx.outcome == 'success'
       id: use-venv-cache
       uses: actions/cache@v6
       with:
         path: "${{ steps.find-pipx.outputs.pipx-venv }}/poetry"
-        key: ${{ env.ImageOS }}-${{ env.ImageVersion }}-poetry-${{ inputs.poetry-version }}-${{ inputs.python-version }}
+        key: ${{ env.ImageOS }}-${{ env.ImageVersion }}-poetry-${{ inputs.poetry-version }}-python-${{ inputs.python-version }}
 
     - if: >
         steps.find-pipx.outcome == 'failure' || 
