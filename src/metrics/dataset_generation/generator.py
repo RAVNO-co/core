@@ -9,16 +9,19 @@ from langchain_core.messages import HumanMessage
 from langchain_openrouter import ChatOpenRouter
 from pydantic.dataclasses import dataclass
 
-from metrics.agent_metrics.metrics_generation.texts import PROMPT_TEMPLATE
-from src.domain.models import Receipt
-from src.domain.models.user import DummyUser, User
-from src.domain.value_objects import (
-    LineItem,
+from core.domain.models import LineItem, Receipt
+from core.domain.models.user import DummyUser, User
+from core.domain.value_objects import (
+    Amount,
+    LineItemID,
+    LineItemName,
+    Money,
     ReceiptID,
     ReceiptTitle,
     UserID,
     UserNickname,
 )
+from metrics.dataset_generation.texts import PROMPT_TEMPLATE
 
 
 @dataclass(frozen=True)
@@ -113,29 +116,33 @@ class TestCreator:
 
     @staticmethod
     def _create_target(menu: Menu, users: list[User]) -> Receipt:
-        assignees: dict[UserID, list[LineItem]] = {}
-        last_user: UserID
+        participant_ids: set[UserID] = set()
+        items: dict[LineItemID, LineItem] = {}
 
         for user in users:
             meals = [
                 LineItem(
-                    name=pos.name,
-                    amount=Decimal(randint(10, 30)) / 10,
-                    price=Decimal(pos.price),
+                    id=LineItemID(uuid.uuid4()),
+                    name=LineItemName(pos.name),
+                    total_amount=Amount(value=Decimal(randint(10, 30)) / 10),
+                    price=Money(Decimal(pos.price)),
                 )
                 for pos in (
                     choice(menu.positions) for _ in range(randint(1, 5))
                 )
             ]
-            last_user = user.id
-            assignees[user.id] = meals
+            for meal in meals:
+                items[meal.id] = meal
+                meal.add_consumption(user.id, meal.total_amount)
+            participant_ids.add(user.id)
+
         return Receipt(
-            unassigned_items=[],
-            assignees=assignees,
+            participant_ids=participant_ids,
             id=ReceiptID(uuid.uuid4()),
             created_at=datetime.now(UTC),
             title=ReceiptTitle("123"),
-            creditor_id=last_user,
+            author_id=users[0].id,
+            _items=items,
         )
 
     @staticmethod
@@ -144,32 +151,19 @@ class TestCreator:
 
     @staticmethod
     def _make_bill(target: Receipt) -> Bill:
-        lines: list[LineItem] = []
 
-        all_items = [
-            *target.unassigned_items,
-            *(item for items in target.assignees.values() for item in items),
-        ]
-
-        for item in all_items:
-            lines = target._add_to_collection(lines, item)  # noqa: SLF001
-
-        return Bill(lines=lines)
+        return Bill(lines=[*target.items])
 
     def _target_to_prompt(
         self, target: Receipt, user_mapping: dict[UserID, str]
     ) -> str:
         lines: list[str] = []
 
-        for i, (user_id, items) in enumerate(
-            target.assignees.items(), start=1
-        ):
-            user_name = user_mapping.get(user_id)
-            if items:
-                meals_list = ", ".join(item.name for item in items)
-            else:
-                meals_list = "ничего"
+        for i, item in enumerate(target.items, start=1):
+            meals_list = ", ".join(item.name) if item else "ничего"
 
-            lines.append(f"{i}. {user_name} ел: {meals_list}")
+            for user_id in item.consumptions:
+                user_name = user_mapping[user_id]
+                lines.append(f"{i}. {user_name} ел: {meals_list}")
 
         return self.prompt_template.format(lines="\n".join(lines))

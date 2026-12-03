@@ -7,12 +7,12 @@ from typing import cast
 
 from pydantic import TypeAdapter
 
-from metrics.agent_metrics.metrics_generation.generator import (
+from metrics.dataset_generation.generator import (
     TestCreator,
     TestItem,
 )
-from metrics.agent_metrics.metrics_generation.model_provider import client
-from metrics.agent_metrics.metrics_generation.texts import (
+from metrics.dataset_generation.model_provider import client
+from metrics.dataset_generation.texts import (
     VARIANT_TARGET_MEALS,
     VARIANT_TARGET_NAMES,
 )
