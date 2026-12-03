@@ -33,11 +33,9 @@ def create_append_item_tool(create_line_item: CreateLineItem) -> BaseTool:
         2. Item quantity
         3. Item price (taken from the receipt)
         """
-        total_amount = Amount(total_amount)
-        price = Money(price)
 
         def append_item_operation(receipt: Receipt) -> Receipt:
-            item = create_line_item(name, total_amount, price)
+            item = create_line_item(name, Amount(total_amount), Money(price))
             receipt.append_item(item)
             return receipt
 
