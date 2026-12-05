@@ -26,7 +26,6 @@ class Settlement:
 
 @dataclass(frozen=True, slots=True)
 class SettlementItem:
-    line_item_id: LineItemID
     name: LineItemName
     amount: Annotated[Amount, DocInfo("Fraction that the user owns")]
     price: Annotated[Money, Gt(0), DocInfo("Price for one whole unit")]
