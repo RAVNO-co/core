@@ -36,12 +36,9 @@ class Assignment:
         self._reset_total()
 
     def remove(self, user_id: UserID, amount: Amount) -> None:
+        new_value = -amount.as_decimal()
         if user_id in self.values:
-            new_value = (
-                self._values[user_id].as_decimal() - amount.as_decimal()
-            )
-        else:
-            new_value = 0 - amount.as_decimal()
+            new_value += self._values[user_id].as_decimal()
 
         if new_value < 0:
             raise NegativeAssignmentError(
