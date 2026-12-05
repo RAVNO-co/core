@@ -51,9 +51,8 @@ class LineItem:
         used = max(self._consumptions.total, self._payments.total)
         if used == self.total_amount:
             return 0
-        return Amount(
-            self.total_amount
-            - max(self._consumptions.total, self._payments.total)
+        return self.total_amount - max(
+            self._consumptions.total, self._payments.total
         )
 
     def reduce_amount(self, amount: Amount) -> None:

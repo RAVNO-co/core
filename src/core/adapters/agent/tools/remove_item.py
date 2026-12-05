@@ -24,10 +24,9 @@ def create_remove_item_tool() -> BaseTool:
          the first place.
         You can check the LineItemID using show_receipt.
         """
-        amount = Amount(amount)
 
         def remove_item_operation(receipt: Receipt) -> Receipt:
-            receipt.remove_item(item, amount)
+            receipt.remove_item(item, Amount(amount))
             return receipt
 
         return update_receipt_command_strategy(runtime, remove_item_operation)

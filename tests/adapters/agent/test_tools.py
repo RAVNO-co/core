@@ -35,8 +35,8 @@ def test_append_item_tool(
         {
             "runtime": tool_runtime,
             "name": line_item_data["name"],
-            "total_amount": line_item_data["total_amount"],
-            "price": line_item_data["price"],
+            "total_amount": line_item_data["total_amount"].as_decimal(),
+            "price": line_item_data["price"].as_decimal(),
         }
     )
     assert isinstance(command.update["messages"][-1], ToolMessage)
@@ -55,7 +55,7 @@ def test_remove_item_tool(
         {
             "runtime": tool_runtime,
             "item": line_item.id,
-            "amount": line_item.free_amount,
+            "amount": cast(Amount, line_item.free_amount).as_decimal(),
         }
     )
 
@@ -88,7 +88,7 @@ def test_assign_payment_tool(
         {
             "runtime": tool_runtime,
             "item": line_item.id,
-            "amount": line_item.free_amount,
+            "amount": cast(Amount, line_item.free_amount).as_decimal(),
             "user_id": receipt.author_id,
         }
     )
@@ -112,7 +112,7 @@ def test_assign_consumption_tool(
         {
             "runtime": tool_runtime,
             "item": line_item.id,
-            "amount": line_item.free_amount,
+            "amount": cast(Amount, line_item.free_amount).as_decimal(),
             "user_id": receipt.author_id,
         }
     )
@@ -138,7 +138,7 @@ def test_unassign_payment_tool(
         {
             "runtime": tool_runtime,
             "item": line_item.id,
-            "amount": amount,
+            "amount": amount.as_decimal(),
             "user_id": receipt.author_id,
         }
     )
@@ -163,7 +163,7 @@ def test_unassign_consumption_tool(
         {
             "runtime": tool_runtime,
             "item": line_item.id,
-            "amount": amount,
+            "amount": amount.as_decimal(),
             "user_id": receipt.author_id,
         }
     )
@@ -182,7 +182,7 @@ def test_base_tool_error_message_generation(
         {
             "runtime": tool_runtime,
             "item": line_item["id"],
-            "amount": line_item["total_amount"],
+            "amount": line_item["total_amount"].as_decimal(),
         }
     )
 

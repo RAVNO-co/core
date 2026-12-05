@@ -1,6 +1,7 @@
 from collections import defaultdict
 from collections.abc import Generator
 from decimal import Decimal
+from typing import cast
 
 from core.domain.exceptions import ReceiptNotFullyFilledError
 from core.domain.models import Receipt
@@ -36,7 +37,7 @@ class FormTransactionInstructions:
             table: PaymentTable | ConsumptionTable,
         ) -> Generator[tuple[UserID, Decimal]]:
             return (
-                (user_id, Decimal(settlement.total))
+                (user_id, cast(Money, settlement.total).as_decimal())
                 for user_id, settlement in table.items()
                 if user_id is not None
             )
