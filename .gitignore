@@ -19,4 +19,5 @@ wheels/
 .venv
 
 # Developer specific settings
-pyrightconfig.json 
+pyrightconfig.json
+.vscode/ 
