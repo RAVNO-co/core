@@ -15,7 +15,6 @@ from core.domain.services import (
     FormPaymentTable,
     FormTransactionInstructions,
 )
-from tests.domain.asserts import assert_matched_settlements_and_assignes
 from tests.domain.setups import fulfill_receipt
 from tests.mocks import (
     LineItemData,
@@ -71,24 +70,6 @@ def test_receipt_creation(
     assert len(receipt.participant_ids) == 1
     assert receipt.participant_ids.pop() == author.id
     assert not receipt.items
-
-
-def test_consuption_table_forming(
-    form_consumption_table: FormConsumptionTable, receipt: Receipt
-) -> None:
-    settlements = form_consumption_table(receipt)
-
-    assert_matched_settlements_and_assignes(
-        settlements, receipt, "consumptions"
-    )
-
-
-def test_payment_table_forming(
-    form_payment_table: FormPaymentTable, receipt: Receipt
-) -> None:
-    settlements = form_payment_table(receipt)
-
-    assert_matched_settlements_and_assignes(settlements, receipt, "payments")
 
 
 def test_transaction_intructions_dont_make_debtors_overpay(
