@@ -162,8 +162,11 @@ def test_comparisons_with_integers(value_object: ValueObject) -> None:
     assert value > 1
     assert value >= 2  # ruff: ignore[magic-value-comparison]
     assert value > 0
+    assert value > -1
     assert value >= 0
+    assert value >= -1
     assert not value < 0
+    assert not value <= -1
     assert not value <= 0
 
 

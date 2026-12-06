@@ -69,7 +69,7 @@ class _NotNegativeImmutableValue:
         return self.__add__(other)
 
     def __eq__(self, value: Self | int, /) -> bool:  # type: ignore[override]
-        if value == 0:
+        if value <= 0:
             return False
         if isinstance(value, int):
             value = self.__new__(self.__class__, value)
@@ -77,28 +77,28 @@ class _NotNegativeImmutableValue:
         return self._value == value.as_decimal()
 
     def __lt__(self, value: Self | int, /) -> bool:
-        if value == 0:
+        if value <= 0:
             return False
         if isinstance(value, int):
             value = self.__new__(self.__class__, value)
         return self._value < value.as_decimal()
 
     def __le__(self, value: Self | int, /) -> bool:
-        if value == 0:
+        if value <= 0:
             return False
         if isinstance(value, int):
             value = self.__new__(self.__class__, value)
         return self._value <= value.as_decimal()
 
     def __gt__(self, value: Self | int, /) -> bool:
-        if value == 0:
+        if value <= 0:
             return True
         if isinstance(value, int):
             value = self.__new__(self.__class__, value)
         return self._value > value.as_decimal()
 
     def __ge__(self, value: Self | int, /) -> bool:
-        if value == 0:
+        if value <= 0:
             return True
         if isinstance(value, int):
             value = self.__new__(self.__class__, value)
