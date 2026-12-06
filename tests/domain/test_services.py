@@ -73,7 +73,7 @@ def test_receipt_creation(
     assert not receipt.items
 
 
-def test_consuption_table_forming(
+def test_consumption_table_forming(
     form_consumption_table: FormConsumptionTable, receipt: Receipt
 ) -> None:
     settlements = form_consumption_table(receipt)
