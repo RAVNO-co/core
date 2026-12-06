@@ -4,7 +4,7 @@ from random import uniform
 
 import pytest
 
-from core.domain.exceptions import NegativeOrZeroAmountError
+from core.domain.exceptions import ImpossibleAmountError
 from core.domain.value_objects import Amount, Money
 
 ValueObject = type[Amount]
@@ -22,7 +22,7 @@ def random_decimal(minimum: float = 1, maximum: float = 100) -> Decimal:
 def test_amounts_reject_invalid_values(
     value: int | Decimal | str, value_object: ValueObject
 ) -> None:
-    with pytest.raises(NegativeOrZeroAmountError) as exc_info:
+    with pytest.raises(ImpossibleAmountError) as exc_info:
         value_object(value)
 
     assert exc_info.value.value is None
@@ -128,7 +128,7 @@ def test_in_place_arithmetic_is_immutable(value_object: ValueObject) -> None:
 def test_subtraction_rejects_a_non_positive_result() -> None:
     value = Amount("2")
 
-    with pytest.raises(NegativeOrZeroAmountError) as exc_info:
+    with pytest.raises(ImpossibleAmountError) as exc_info:
         value - 2
 
     assert exc_info.value.value == Decimal(2)

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Self, SupportsIndex
 
-from core.domain.exceptions import NegativeOrZeroAmountError
+from core.domain.exceptions import ImpossibleAmountError
 
 _NewAmount = Decimal | float | str
 _DecimalCompatible = Decimal | int
@@ -13,7 +13,7 @@ _DecimalCompatible = Decimal | int
 class _NotNegativeImmutableValue:
     """Represents existing amount of smth
 
-    Cant be less or equal 0
+    Cant be negative, zero, infinity, NaN
     """
 
     __slots__ = ("_value",)
@@ -31,7 +31,7 @@ class _NotNegativeImmutableValue:
             reduced_value = Decimal(value)
 
         if not reduced_value.is_finite() or reduced_value <= 0:
-            raise NegativeOrZeroAmountError(value=prev, tried=reduced_value)
+            raise ImpossibleAmountError(value=prev, tried=reduced_value)
 
         self = object.__new__(cls)
         self._value = reduced_value
