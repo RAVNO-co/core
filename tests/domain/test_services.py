@@ -136,7 +136,7 @@ def test_transiction_intructioins_is_filled_check(
         )
 
 
-def test_transiction_intructioins_is_empty_on_empty_receipt(
+def test_transaction_instructions_is_empty_on_empty_receipt(
     form_transaction_instructions: FormTransactionInstructions,
     receipt_factory: ReceiptFactory,
 ) -> None:
