@@ -1,6 +1,6 @@
 from copy import copy, deepcopy
 from decimal import Decimal
-from random import uniform
+from random import randint, uniform
 
 import pytest
 
@@ -70,6 +70,17 @@ def test_addition_accepts_integers_and_zero_is_an_identity(
 
     assert (amount + 2).as_decimal() == value + 2
     assert amount + 0 is amount
+
+
+@pytest.mark.parametrize("value_object", [Amount, Money])
+def test_addition_accepts_negative_integers(
+    value_object: ValueObject,
+) -> None:
+    value = random_decimal(10, 100)
+    added = randint(-10, -1)
+    amount = value_object(value)
+
+    assert (amount + added).as_decimal() == value + added
 
 
 @pytest.mark.parametrize("value_object", [Amount, Money])

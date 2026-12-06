@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, Self, SupportsIndex
+from typing import Any, Self, SupportsIndex, cast
 
 from core.domain.exceptions import ImpossibleAmountError
 
@@ -38,8 +38,8 @@ class _NotNegativeImmutableValue:
         return self
 
     def __add__(self, value: Self | int, /) -> Self:
-        if value == 0:
-            return self
+        if value <= 0:
+            return self.__isub__(-cast(int, value))
 
         if isinstance(value, int):
             value = self.__new__(self.__class__, value)
