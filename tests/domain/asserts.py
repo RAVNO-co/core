@@ -1,6 +1,8 @@
-from typing import Unpack
+from typing import Literal, Unpack
 
+from core.domain.models import Receipt
 from core.domain.models.line_item import LineItem
+from core.domain.value_objects import Settlement, UserID
 from tests.mocks import LineItemData
 
 
@@ -45,3 +47,19 @@ def assert_compare_line_items(
             initial.consumptions[user_id]
             == other_rewrites.get("consumptions", other.consumptions)[user_id]
         )
+
+
+def assert_matched_settlements_and_assignes(
+    settlements: dict[UserID | None, Settlement],
+    receipt: Receipt,
+    collection: Literal["consumptions", "payments"],
+) -> None:
+    for user_id, settlement in settlements.items():
+        for item in settlement.items:
+            if user_id is None:
+                # if all settled values match unsettled values will match too
+                continue
+            assert any(
+                getattr(line_item, collection).get(user_id) == item.amount
+                for line_item in receipt._items.values()
+            )
