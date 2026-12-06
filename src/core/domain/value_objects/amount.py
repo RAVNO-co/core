@@ -1,5 +1,3 @@
-# mypy: disable-error-code="override"
-
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Self, SupportsIndex
@@ -32,7 +30,7 @@ class _NotNegativeImmutableValue:
         else:
             reduced_value = Decimal(value)
 
-        if reduced_value <= 0 and reduced_value.is_finite():
+        if not reduced_value.is_finite() or reduced_value <= 0:
             raise NegativeOrZeroAmountError(value=prev, tried=reduced_value)
 
         self = object.__new__(cls)
@@ -48,17 +46,6 @@ class _NotNegativeImmutableValue:
 
         return self.__new__(
             self.__class__, self._value + value.as_decimal(), self._value
-        )
-
-    def __mul__(self, value: Self | int, /) -> Self:
-        if value == 0:
-            return self
-
-        if isinstance(value, int):
-            value = self.__new__(self.__class__, value)
-
-        return self.__new__(
-            self.__class__, self._value * value.as_decimal(), self._value
         )
 
     def __sub__(self, value: Self | int, /) -> Self:
@@ -81,10 +68,7 @@ class _NotNegativeImmutableValue:
     def __radd__(self, other: Self | int) -> Self:
         return self.__add__(other)
 
-    def __rsub__(self, other: Self | int) -> Self:
-        return self.__sub__(other)
-
-    def __eq__(self, value: Self | int, /) -> bool:
+    def __eq__(self, value: Self | int, /) -> bool:  # type: ignore[override]
         if value == 0:
             return False
         if isinstance(value, int):

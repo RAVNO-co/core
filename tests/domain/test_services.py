@@ -136,6 +136,15 @@ def test_transiction_intructioins_is_filled_check(
         )
 
 
+def test_transiction_intructioins_is_empty_on_empty_receipt(
+    form_transaction_instructions: FormTransactionInstructions,
+    receipt_factory: ReceiptFactory,
+) -> None:
+    res = form_transaction_instructions(receipt_factory(items=()))
+
+    assert not res
+
+
 def test_ensure_access_allows_participant_id(
     ensure_access: EnsureAccess, receipt: Receipt
 ) -> None:
