@@ -39,31 +39,50 @@ class _NotNegativeImmutableValue:
         self._value = reduced_value
         return self
 
-    def __add__(self, value: _DecimalCompatible, /) -> Self:
-        return self.__new__(self.__class__, self._value + value, self._value)
+    def __add__(self, value: Self | int, /) -> Self:
+        if value == 0:
+            return self
 
-    def __mul__(self, value: _DecimalCompatible, /) -> Self:
-        return self.__new__(self.__class__, self._value * value, self._value)
+        if isinstance(value, int):
+            value = self.__new__(self.__class__, value)
 
-    def __sub__(self, value: _DecimalCompatible, /) -> Self:
-        return self.__new__(self.__class__, self._value - value, self._value)
+        return self.__new__(
+            self.__class__, self._value + value.as_decimal(), self._value
+        )
 
-    def __iadd__(self, other: _DecimalCompatible, /) -> Self:
+    def __mul__(self, value: Self | int, /) -> Self:
+        if value == 0:
+            return self
+
+        if isinstance(value, int):
+            value = self.__new__(self.__class__, value)
+
+        return self.__new__(
+            self.__class__, self._value * value.as_decimal(), self._value
+        )
+
+    def __sub__(self, value: Self | int, /) -> Self:
+        if value == 0:
+            return self
+
+        if isinstance(value, int):
+            value = self.__new__(self.__class__, value)
+
+        return self.__new__(
+            self.__class__, self._value - value.as_decimal(), self._value
+        )
+
+    def __iadd__(self, other: Self | int, /) -> Self:
         return self.__add__(other)
 
-    def __isub__(self, other: _DecimalCompatible, /) -> Self:
+    def __isub__(self, other: Self | int, /) -> Self:
         return self.__sub__(other)
 
     def __radd__(self, other: Self | int) -> Self:
-        if other == 0:
-            return self
+        return self.__add__(other)
 
-        if isinstance(other, int):
-            value = Decimal(other)
-        else:
-            value = other.as_decimal()
-
-        return self.__add__(value)
+    def __rsub__(self, other: Self | int) -> Self:
+        return self.__sub__(other)
 
     def __eq__(self, value: Self | int, /) -> bool:
         if value == 0:
@@ -120,67 +139,13 @@ class _NotNegativeImmutableValue:
 class Amount(_NotNegativeImmutableValue):
     """Represents physical amount of smth both in quantitity and weight"""
 
-    def __add__(self, value: Amount | int, /) -> Self:
-        if value == 0:
-            return self
-
-        if isinstance(value, int):
-            value = Amount(value)
-        return super().__add__(value.as_decimal())
-
     # Price * Amount = total price
     def __mul__[T: Amount | Money](self, value: T, /) -> T:
         return type(value)(self._value * value.as_decimal())
-
-    def __sub__(self, value: Amount | int, /) -> Self:
-        if value == 0:
-            return self
-
-        if isinstance(value, int):
-            value = Amount(value)
-        return super().__sub__(value.as_decimal())
-
-    def __iadd__(self, value: Amount | int, /) -> Self:
-        return self.__add__(value)
-
-    def __isub__(self, value: Amount | int, /) -> Self:
-        return self.__sub__(value)
 
 
 class Money(_NotNegativeImmutableValue):
     """Represents some amount of currency"""
 
-    def __add__(self, value: Money | int, /) -> Self:
-        if value == 0:
-            return self
-
-        if isinstance(value, int):
-            value = Money(value)
-        return super().__add__(value.as_decimal())
-
     def __mul__(self, value: Money | Amount, /) -> Money:
-        return super().__mul__(value.as_decimal())
-
-    def __sub__(self, value: Money | int, /) -> Self:
-        if value == 0:
-            return self
-
-        if isinstance(value, int):
-            value = Money(value)
-        return super().__sub__(value.as_decimal())
-
-    def __iadd__(self, value: Money | int, /) -> Self:
-        if value == 0:
-            return self
-
-        if isinstance(value, int):
-            value = Money(value)
-        return super().__iadd__(value.as_decimal())
-
-    def __isub__(self, value: Money | int, /) -> Self:
-        if value == 0:
-            return self
-
-        if isinstance(value, int):
-            value = Money(value)
-        return super().__isub__(value.as_decimal())
+        return self.__new__(self.__class__, self._value * value.as_decimal())

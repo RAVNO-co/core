@@ -32,7 +32,7 @@ class Assignment:
                 limit=limit,
             )
 
-        self._values[user_id] = Amount(self._values.get(user_id, 0) + amount)
+        self._values[user_id] = amount + self._values.get(user_id, 0)
         self._reset_total()
 
     def remove(self, user_id: UserID, amount: Amount) -> None:
