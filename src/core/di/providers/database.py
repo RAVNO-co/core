@@ -31,7 +31,7 @@ class DatabaseProvider(Provider):
         config = spec.add_config(
             PsycopgAsyncConfig(
                 connection_config={
-                    "dsn": settings.DSN,
+                    "dsn": str(settings.DSN),
                 },
                 # We are relying on external pgbouncer
                 driver_features={"enable_pooling": False},

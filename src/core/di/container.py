@@ -1,7 +1,15 @@
 from dishka import make_async_container
 
-from .providers import AgentProvider, ServicesProvider, SettingsProvider
+from .providers import (
+    AgentProvider,
+    DatabaseProvider,
+    ServicesProvider,
+    SettingsProvider,
+)
 
 container = make_async_container(
-    AgentProvider(), ServicesProvider(), SettingsProvider()
+    AgentProvider(),
+    DatabaseProvider(),
+    ServicesProvider(),
+    SettingsProvider(),
 )

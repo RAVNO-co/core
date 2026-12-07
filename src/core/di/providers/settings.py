@@ -1,10 +1,15 @@
 from dishka import Provider, Scope, provide
 
-from core.settings import AgentSettings, OpenRouterSettings
+from core.settings import AgentSettings, DatabaseSettings, OpenRouterSettings
 
 
 class SettingsProvider(Provider):
     scope = Scope.APP
+
+    @provide
+    @staticmethod
+    def get_database_settings() -> DatabaseSettings:
+        return DatabaseSettings()
 
     @provide
     @staticmethod

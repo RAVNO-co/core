@@ -33,9 +33,6 @@
                 stdenv.cc.cc.lib
               ]
             };
-
-            PYTHONPATH=src/
-            eval $(poetry env activate)
           '';
         };
       }
