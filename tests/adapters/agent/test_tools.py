@@ -1,4 +1,5 @@
-from typing import cast
+from collections.abc import Callable
+from typing import Any, cast
 from unittest.mock import Mock
 
 import pytest
@@ -73,18 +74,23 @@ def test_show_receipt_tool(tool_runtime: ModifyReceiptRuntime) -> None:
     assert isinstance(command.update["messages"][-1], ToolMessage)
 
 
-def test_assign_payment_tool(
+@pytest.mark.parametrize(
+    "tool_factory",
+    [
+        pytest.param(create_assign_payment_tool, id="payment"),
+        pytest.param(create_assign_consumption_tool, id="consumption"),
+    ],
+)
+def test_assign_tool(
+    tool_factory: Callable[[], Any],
     tool_runtime: ModifyReceiptRuntime,
     receipt: Receipt,
     line_item_factory: LineItemFactory,
 ) -> None:
-    line_item = line_item_factory(
-        consumptions={},
-        payments={},
-    )
+    line_item = line_item_factory(consumptions={}, payments={})
     receipt.append_item(line_item)
 
-    command = create_assign_payment_tool().invoke(
+    command = tool_factory().invoke(
         {
             "runtime": tool_runtime,
             "item": line_item.id,
@@ -97,69 +103,34 @@ def test_assign_payment_tool(
     assert command.update["messages"][-1].text == SUCCESS_MESSAGE_TEXT
 
 
-def test_assign_consumption_tool(
+@pytest.mark.parametrize(
+    ("tool_factory", "assignment_method"),
+    [
+        pytest.param(
+            create_unassign_payment_tool, "assign_payment", id="payment"
+        ),
+        pytest.param(
+            create_unassign_consumption_tool,
+            "assign_consumption",
+            id="consumption",
+        ),
+    ],
+)
+def test_unassign_tool(
+    tool_factory: Callable[[], Any],
+    assignment_method: str,
     tool_runtime: ModifyReceiptRuntime,
     receipt: Receipt,
     line_item_factory: LineItemFactory,
 ) -> None:
-    line_item = line_item_factory(
-        consumptions={},
-        payments={},
-    )
-    receipt.append_item(line_item)
-
-    command = create_assign_consumption_tool().invoke(
-        {
-            "runtime": tool_runtime,
-            "item": line_item.id,
-            "amount": cast(Amount, line_item.free_amount).as_decimal(),
-            "user_id": receipt.author_id,
-        }
-    )
-
-    assert isinstance(command.update["messages"][-1], ToolMessage)
-    assert command.update["messages"][-1].text == SUCCESS_MESSAGE_TEXT
-
-
-def test_unassign_payment_tool(
-    tool_runtime: ModifyReceiptRuntime,
-    receipt: Receipt,
-    line_item_factory: LineItemFactory,
-) -> None:
-    line_item = line_item_factory(
-        consumptions={},
-        payments={},
-    )
+    line_item = line_item_factory(consumptions={}, payments={})
     amount = cast(Amount, line_item.free_amount)
     receipt.append_item(line_item)
-    receipt.assign_payment(line_item.id, receipt.author_id, amount)
-
-    command = create_unassign_payment_tool().invoke(
-        {
-            "runtime": tool_runtime,
-            "item": line_item.id,
-            "amount": amount.as_decimal(),
-            "user_id": receipt.author_id,
-        }
+    getattr(receipt, assignment_method)(
+        line_item.id, receipt.author_id, amount
     )
 
-    assert isinstance(command.update["messages"][-1], ToolMessage)
-    assert command.update["messages"][-1].text == SUCCESS_MESSAGE_TEXT
-
-
-def test_unassign_consumption_tool(
-    tool_runtime: ModifyReceiptRuntime,
-    receipt: Receipt,
-    line_item_factory: LineItemFactory,
-) -> None:
-    line_item = line_item_factory(
-        consumptions={},
-        payments={},
-    )
-    amount = cast(Amount, line_item.free_amount)
-    receipt.append_item(line_item)
-    receipt.assign_consumption(line_item.id, receipt.author_id, amount)
-    command = create_unassign_consumption_tool().invoke(
+    command = tool_factory().invoke(
         {
             "runtime": tool_runtime,
             "item": line_item.id,

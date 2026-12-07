@@ -120,6 +120,17 @@ def test_subtraction_accepts_integers_and_zero_is_an_identity(
 
 
 @pytest.mark.parametrize("value_object", [Amount, Money])
+def test_subtraction_accepts_negative_integers(
+    value_object: ValueObject,
+) -> None:
+    value = random_decimal(10, 100)
+    subtracted = randint(-10, -1)
+    amount = value_object(value)
+
+    assert (amount - subtracted).as_decimal() == value - subtracted
+
+
+@pytest.mark.parametrize("value_object", [Amount, Money])
 def test_in_place_arithmetic_is_immutable(value_object: ValueObject) -> None:
     value = random_decimal(10, 100)
     amount = value_object(value)
