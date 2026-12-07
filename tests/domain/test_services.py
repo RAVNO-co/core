@@ -1,3 +1,5 @@
+from typing import Literal
+
 import pytest
 
 from core.domain.exceptions import (
@@ -73,22 +75,26 @@ def test_receipt_creation(
     assert not receipt.items
 
 
-def test_consumption_table_forming(
-    form_consumption_table: FormConsumptionTable, receipt: Receipt
+@pytest.mark.parametrize(
+    ("table_factory", "assignments"),
+    [
+        pytest.param(
+            "form_consumption_table", "consumptions", id="consumption"
+        ),
+        pytest.param("form_payment_table", "payments", id="payment"),
+    ],
+)
+
+
+def test_assignment_table_forming(
+    request: pytest.FixtureRequest,
+    receipt: Receipt,
+    table_factory: str,
+    assignments: Literal["consumptions", "payments"],
 ) -> None:
-    settlements = form_consumption_table(receipt)
+    table = request.getfixturevalue(table_factory)(receipt)
 
-    assert_matched_settlements_and_assignes(
-        settlements, receipt, "consumptions"
-    )
-
-
-def test_payment_table_forming(
-    form_payment_table: FormPaymentTable, receipt: Receipt
-) -> None:
-    settlements = form_payment_table(receipt)
-
-    assert_matched_settlements_and_assignes(settlements, receipt, "payments")
+    assert_matched_settlements_and_assignes(table, receipt, assignments)
 
 
 def test_transaction_intructions_dont_make_debtors_overpay(
@@ -134,6 +140,15 @@ def test_transiction_intructioins_is_filled_check(
         _ = form_transaction_instructions(
             receipt_factory(min_collection_lenght=5)
         )
+
+
+def test_transaction_instructions_is_empty_on_empty_receipt(
+    form_transaction_instructions: FormTransactionInstructions,
+    receipt_factory: ReceiptFactory,
+) -> None:
+    res = form_transaction_instructions(receipt_factory(items=()))
+
+    assert not res
 
 
 def test_ensure_access_allows_participant_id(

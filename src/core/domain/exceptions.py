@@ -56,7 +56,7 @@ class NegativeAssignmentError(DomainError):
         super().__init__()
 
 
-class NegativeOrZeroAmountError(DomainError):
+class ImpossibleAmountError(DomainError):
     value: Decimal | None
     tried: Decimal | float | str
 

@@ -1,5 +1,4 @@
 from dataclasses import dataclass, field
-from decimal import Decimal
 from functools import cached_property
 from types import MappingProxyType
 from typing import Literal
@@ -33,13 +32,13 @@ class Assignment:
                 limit=limit,
             )
 
-        self._values[user_id] = Amount(
-            self._values.get(user_id, Decimal(0)) + amount
-        )
+        self._values[user_id] = amount + self._values.get(user_id, 0)
         self._reset_total()
 
     def remove(self, user_id: UserID, amount: Amount) -> None:
-        new_value = Decimal(self._values.get(user_id, 0)) - amount
+        new_value = -amount.as_decimal()
+        if user_id in self.values:
+            new_value += self._values[user_id].as_decimal()
 
         if new_value < 0:
             raise NegativeAssignmentError(

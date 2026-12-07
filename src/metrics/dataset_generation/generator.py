@@ -124,7 +124,7 @@ class TestCreator:
                 LineItem(
                     id=LineItemID(uuid.uuid4()),
                     name=LineItemName(pos.name),
-                    total_amount=Amount(value=Decimal(randint(10, 30)) / 10),
+                    total_amount=Amount(Decimal(randint(10, 30)) / 10),
                     price=Money(Decimal(pos.price)),
                 )
                 for pos in (
