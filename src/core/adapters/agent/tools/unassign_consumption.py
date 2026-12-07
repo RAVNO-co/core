@@ -25,10 +25,9 @@ def create_unassign_consumption_tool() -> BaseTool:
         Remove an item assigned as consumed for a user.
         To find out the UserID and LineItemID, you can use show_receipt.
         """
-        amount = Amount(amount)
 
         def unassign_consumption_operation(receipt: Receipt) -> Receipt:
-            receipt.unassign_consumption(item, user_id, amount)
+            receipt.unassign_consumption(item, user_id, Amount(amount))
             return receipt
 
         return update_receipt_command_strategy(

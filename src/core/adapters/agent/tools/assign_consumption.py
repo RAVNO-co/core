@@ -27,10 +27,9 @@ def create_assign_consumption_tool() -> BaseTool:
         the LineItemID of the item, and the quantity of the item consumed by the user.
         To find out the UserID and LineItemID, you can use show_receipt.
         """
-        amount = Amount(amount)
 
         def assign_item_operation(receipt: Receipt) -> Receipt:
-            receipt.assign_consumption(item, user_id, amount)
+            receipt.assign_consumption(item, user_id, Amount(amount))
             return receipt
 
         return update_receipt_command_strategy(runtime, assign_item_operation)

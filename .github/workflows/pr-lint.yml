@@ -7,7 +7,7 @@ concurrency:
 permissions: {}
 
 on:
-  pull_request_target:  # zizmor: ignore[dangerous-triggers] No read permission granted
+  pull_request:  # zizmor: ignore[dangerous-triggers] No read permission granted
     types:
       - opened
       - reopened

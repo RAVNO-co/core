@@ -7,7 +7,7 @@ from mimesis.types import JSON
 
 from core.domain.value_objects import Amount, UserID
 
-DEFAULT_MAX_AMOUNT = Amount(1500)
+DEFAULT_MAX_AMOUNT = 1500.0
 
 
 class AssignmentData(TypedDict, total=False):
@@ -18,17 +18,21 @@ class AssignmentData(TypedDict, total=False):
 class AssignmentDataFactory(Protocol):
     def __call__(
         self,
-        max_amount: Amount = DEFAULT_MAX_AMOUNT,
+        max_amount: float | Amount = DEFAULT_MAX_AMOUNT,
         **fields: Unpack[AssignmentData],
     ) -> AssignmentData: ...
 
 
 def assignment_schema_factory(
-    field: Field, max_amount: Amount = DEFAULT_MAX_AMOUNT
+    field: Field, max_amount: float | Amount = DEFAULT_MAX_AMOUNT
 ) -> Callable[..., JSON]:
     def schema() -> dict[str, Any]:
         minimum = 0.01
-        maximum = float(max_amount) - minimum  # exclude max value from range
+        if isinstance(max_amount, Amount):
+            reduced_max = float(max_amount.as_decimal())
+        else:
+            reduced_max = max_amount
+        maximum = float(reduced_max) - minimum  # exclude max value from range
         return {
             "user_id": UserID(field("uuid_object")),
             "amount": Amount(
@@ -47,7 +51,7 @@ def assignment_schema_factory(
 @pytest.fixture
 def assignment_data_factory(mimesis_field: Field) -> AssignmentDataFactory:
     def factory(
-        max_amount: Amount = DEFAULT_MAX_AMOUNT,
+        max_amount: float | Amount = DEFAULT_MAX_AMOUNT,
         **fields: Unpack[AssignmentData],
     ) -> AssignmentData:
         schema = Schema(
