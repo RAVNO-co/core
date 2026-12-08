@@ -30,7 +30,7 @@ def test_participant_appending(receipt: Receipt, real_user: RealUser) -> None:
 
 
 def test_participant_delition(receipt_factory: ReceiptFactory) -> None:
-    receipt = receipt_factory(min_collection_lenght=1)
+    receipt = receipt_factory(min_collection_length=1)
     participant_id = next(iter(receipt.participant_ids))
 
     receipt.remove_participant(participant_id)
@@ -54,7 +54,7 @@ def test_item_appending(
 def test_item_appending_with_merge(
     line_item_factory: LineItemFactory, receipt_factory: ReceiptFactory
 ) -> None:
-    receipt = receipt_factory(min_collection_lenght=1)
+    receipt = receipt_factory(min_collection_length=1)
     base = next(iter(receipt.items))
     initial = deepcopy(base)
     to_merge = line_item_factory(
@@ -72,7 +72,7 @@ def test_item_appending_with_merge(
 def test_item_appending_participant_check(
     line_item_factory: LineItemFactory, receipt: Receipt
 ) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
 
     with pytest.raises(UserNotParticipantError):
         receipt.append_item(line_item)
@@ -82,7 +82,7 @@ def test_partitial_item_delition(
     receipt_factory: ReceiptFactory,
     assignment_data_factory: AssignmentDataFactory,
 ) -> None:
-    receipt = receipt_factory(min_collection_lenght=1)
+    receipt = receipt_factory(min_collection_length=1)
     line_item = next(iter(receipt.items))
     initital_line_item = deepcopy(line_item)
     amount = assignment_data_factory(
@@ -116,7 +116,7 @@ def test_full_item_delition(
 def test_in_use_error_on_item_delition(
     receipt_factory: ReceiptFactory,
 ) -> None:
-    receipt = receipt_factory(min_collection_lenght=1)
+    receipt = receipt_factory(min_collection_length=1)
     line_item = next(iter(receipt.items))
 
     with pytest.raises(AmountInUseError):
@@ -126,7 +126,7 @@ def test_in_use_error_on_item_delition(
 def test_consumption_assigning(
     receipt_factory: ReceiptFactory,
 ) -> None:
-    receipt = receipt_factory(min_collection_lenght=1)
+    receipt = receipt_factory(min_collection_length=1)
     line_item = next(iter(receipt.items))
     user_id, amount = (
         next(iter(receipt.participant_ids)),
@@ -152,7 +152,7 @@ def test_consumption_assigning(
 def test_consumption_unassigning(
     receipt_factory: ReceiptFactory,
 ) -> None:
-    receipt = receipt_factory(min_collection_lenght=1)
+    receipt = receipt_factory(min_collection_length=1)
     line_item = next(iter(receipt.items))
     initial = deepcopy(line_item)
     user_id, amount = next(iter(line_item.consumptions.items()))
@@ -166,7 +166,7 @@ def test_consumption_unassigning(
 def test_payment_assigning(
     receipt_factory: ReceiptFactory,
 ) -> None:
-    receipt = receipt_factory(min_collection_lenght=1)
+    receipt = receipt_factory(min_collection_length=1)
     line_item = next(iter(receipt.items))
     user_id, amount = (
         next(iter(receipt.participant_ids)),
@@ -192,7 +192,7 @@ def test_payment_assigning(
 def test_payment_unassigning(
     receipt_factory: ReceiptFactory,
 ) -> None:
-    receipt = receipt_factory(min_collection_lenght=1)
+    receipt = receipt_factory(min_collection_length=1)
     line_item = next(iter(receipt.items))
     initial = deepcopy(line_item)
     user_id, amount = next(iter(line_item.payments.items()))
@@ -206,7 +206,7 @@ def test_payment_unassigning(
 def test_line_item_not_in_receipt_error(
     receipt_factory: ReceiptFactory, line_item: LineItem
 ) -> None:
-    receipt = receipt_factory(min_collection_lenght=1)
+    receipt = receipt_factory(min_collection_length=1)
     user_id = next(iter(receipt.participant_ids))
 
     with pytest.raises(LineItemNotInReceiptError):

@@ -131,7 +131,7 @@ def test_transaction_intructions_cover_all_payments(
     form_transaction_instructions: FormTransactionInstructions,
     receipt_factory: ReceiptFactory,
 ) -> None:
-    receipt = fulfill_receipt(receipt_factory(min_collection_lenght=1))
+    receipt = fulfill_receipt(receipt_factory(min_collection_length=1))
 
     instructions = form_transaction_instructions(receipt)
 
@@ -150,7 +150,7 @@ def test_transiction_intructioins_is_filled_check(
 ) -> None:
     with pytest.raises(ReceiptNotFullyFilledError):
         _ = form_transaction_instructions(
-            receipt_factory(min_collection_lenght=5)
+            receipt_factory(min_collection_length=5)
         )
 
 

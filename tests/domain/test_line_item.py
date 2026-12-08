@@ -43,7 +43,7 @@ def test_consumtion_adding_to_existing_consumer(
     line_item_factory: LineItemFactory,
     assignment_data_factory: AssignmentDataFactory,
 ) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(line_item.consumptions.keys()))
     assignment = assignment_data_factory(
         max_amount=Amount(line_item.free_amount),
@@ -62,7 +62,7 @@ def test_payment_adding_to_existing_payer(
     line_item_factory: LineItemFactory,
     assignment_data_factory: AssignmentDataFactory,
 ) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(line_item.payments.keys()))
     assignment = assignment_data_factory(
         max_amount=Amount(line_item.free_amount),
@@ -78,7 +78,7 @@ def test_payment_adding_to_existing_payer(
 
 
 def test_full_consumption_removing(line_item_factory: LineItemFactory) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(line_item.consumptions.keys()))
     amount = line_item.consumptions[user_id]
 
@@ -88,7 +88,7 @@ def test_full_consumption_removing(line_item_factory: LineItemFactory) -> None:
 
 
 def test_full_payment_removing(line_item_factory: LineItemFactory) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(line_item.payments.keys()))
     amount = line_item.payments[user_id]
 
@@ -101,7 +101,7 @@ def test_partitial_consumption_removing(
     line_item_factory: LineItemFactory,
     assignment_data_factory: AssignmentDataFactory,
 ) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(line_item.consumptions.keys()))
     assignment = assignment_data_factory(
         max_amount=line_item.consumptions[user_id],
@@ -118,7 +118,7 @@ def test_partitial_payment_removing(
     line_item_factory: LineItemFactory,
     assignment_data_factory: AssignmentDataFactory,
 ) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(line_item.payments.keys()))
     assignment = assignment_data_factory(
         max_amount=line_item.payments[user_id],
@@ -193,7 +193,7 @@ def test_failing_overasigning_payment_check(
 def test_negative_consumption_check(
     line_item_factory: LineItemFactory,
 ) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(line_item.consumptions.keys()))
     amount = line_item.consumptions[user_id] + 1
 
@@ -202,7 +202,7 @@ def test_negative_consumption_check(
 
 
 def test_negative_payment_check(line_item_factory: LineItemFactory) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(line_item.payments.keys()))
     amount = line_item.payments[user_id] + 1
 
@@ -211,7 +211,7 @@ def test_negative_payment_check(line_item_factory: LineItemFactory) -> None:
 
 
 def test_consumer_removing(line_item_factory: LineItemFactory) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(line_item.consumptions.keys()))
 
     line_item.remove_consumer(user_id)
@@ -220,7 +220,7 @@ def test_consumer_removing(line_item_factory: LineItemFactory) -> None:
 
 
 def test_payer_removing(line_item_factory: LineItemFactory) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(line_item.payments.keys()))
 
     line_item.remove_payer(user_id)
