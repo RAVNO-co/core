@@ -59,7 +59,7 @@ def test_item_appending_with_merge(
     initial = deepcopy(base)
     to_merge = line_item_factory(
         name=base.name,
-        price=base.price,
+        price=base.unit_price,
         consumptions={},
         payments={},
     )

@@ -9,6 +9,11 @@ class Base(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
+class DatabaseSettings(Base):
+    model_config = SettingsConfigDict(env_prefix="DATABASE_")
+    DSN: PostgresDsn
+
+
 class OpenRouterSettings(Base):
     model_config = SettingsConfigDict(env_prefix="OPENROUTER_")
     API_KEY: SecretStr

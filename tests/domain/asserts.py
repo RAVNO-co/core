@@ -11,7 +11,7 @@ def assert_merged_line_items(
 ) -> None:
     assert base.id == initial.id
     assert base.name == initial.name
-    assert base.price == initial.price
+    assert base.unit_price == initial.unit_price
     assert base.total_amount == initial.total_amount + to_merge.total_amount
 
     for user_id in base.payments:
@@ -32,7 +32,7 @@ def assert_compare_line_items(
 ) -> None:
     assert initial.id == other_rewrites.get("id", other.id)
     assert initial.name == other_rewrites.get("name", other.name)
-    assert initial.price == other_rewrites.get("price", other.price)
+    assert initial.unit_price == other_rewrites.get("price", other.unit_price)
     assert initial.total_amount == other_rewrites.get(
         "total_amount", other.total_amount
     )

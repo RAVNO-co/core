@@ -9,14 +9,14 @@ dependencies = [
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.2",
     "psycopg[binary,pool]>=3.3.9",
-    "redis[hiredis]>=7.4.0",
+    "sqlspec[psycopg] (>=0.75.0,<0.76.0)",
     "langchain>=1.5.2",
+    "langgraph (>=1.2.20,<2.0.0)",
     "langchain-openrouter>=0.1.0",
     "langgraph-checkpoint-postgres>=3.2.0",
+    "langfuse (>=5.2.0,<6.0.0)",
     "dishka>=1.7.2",
     "jinja2 (>=3.1.6,<4.0.0)",
-    "langgraph (>=1.2.20,<2.0.0)",
-    "langfuse (>=5.2.0,<6.0.0)",
 ]
 
 [dependency-groups]
@@ -35,11 +35,17 @@ dev = [
 eval = []
 
 [tool.poetry]
-package-mode = false
+# package-mode = false
+package-mode = true
+packages = [
+      { include = "core", from = "src" },
+  ]
+
+[tool.sqlspec]
+config = "core.adapters.database.cli:config"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-pythonpath = ["src"]
 testpaths = ["tests"]
 
 [tool.mypy]

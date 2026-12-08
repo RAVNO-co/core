@@ -146,7 +146,7 @@ def test_partial_assignment_removing(
 
 def test_passing_can_merge_check(line_item_factory: LineItemFactory) -> None:
     base = line_item_factory()
-    to_merge = line_item_factory(name=base.name, price=base.price)
+    to_merge = line_item_factory(name=base.name, price=base.unit_price)
 
     assert base.can_merge(to_merge)
 
@@ -167,7 +167,7 @@ def test_merging(
     line_item_factory: LineItemFactory, line_item: LineItem
 ) -> None:
     base = deepcopy(line_item)
-    to_merge = line_item_factory(name=base.name, price=base.price)
+    to_merge = line_item_factory(name=base.name, price=base.unit_price)
 
     base += to_merge
 

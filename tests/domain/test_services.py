@@ -55,7 +55,7 @@ def test_create_line_item_service(
 
     assert line_item.name == line_item_data["name"]
     assert line_item.total_amount == line_item_data["total_amount"]
-    assert line_item.price == line_item_data["price"]
+    assert line_item.unit_price == line_item_data["price"]
     assert not line_item.payments
     assert not line_item.consumptions
 
@@ -69,7 +69,7 @@ def test_receipt_creation(
 
     receipt = create_receipt(author, receipt_data["title"])
 
-    assert receipt.author_id == author.id
+    assert receipt.owner_id == author.id
     assert len(receipt.participant_ids) == 1
     assert receipt.participant_ids.pop() == author.id
     assert not receipt.items

@@ -24,7 +24,7 @@ from core.domain.value_objects import (
 class Receipt:
     id: ReceiptID
     title: ReceiptTitle
-    author_id: UserID
+    owner_id: UserID
     created_at: Annotated[datetime, Timezone(...)]
 
     participant_ids: Annotated[set[UserID], Doc("author_id included")]
