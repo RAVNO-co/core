@@ -95,7 +95,7 @@ def test_assign_tool(
             "runtime": tool_runtime,
             "item": line_item.id,
             "amount": cast(Amount, line_item.free_amount).as_decimal(),
-            "user_id": receipt.author_id,
+            "user_id": receipt.owner_id,
         }
     )
 
@@ -126,16 +126,14 @@ def test_unassign_tool(
     line_item = line_item_factory(consumptions={}, payments={})
     amount = cast(Amount, line_item.free_amount)
     receipt.append_item(line_item)
-    getattr(receipt, assignment_method)(
-        line_item.id, receipt.author_id, amount
-    )
+    getattr(receipt, assignment_method)(line_item.id, receipt.owner_id, amount)
 
     command = tool_factory().invoke(
         {
             "runtime": tool_runtime,
             "item": line_item.id,
             "amount": amount.as_decimal(),
-            "user_id": receipt.author_id,
+            "user_id": receipt.owner_id,
         }
     )
 

@@ -10,7 +10,7 @@ class CreateReceipt:
         return Receipt(
             id=ReceiptID(uuid7()),
             title=title,
-            author_id=author.id,
+            owner_id=author.id,
             created_at=datetime.now(UTC),
             participant_ids={author.id},
         )

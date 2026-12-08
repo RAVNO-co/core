@@ -12,5 +12,5 @@ class CreateLineItem:
             id=LineItemID(uuid7()),
             name=name,
             total_amount=amount,
-            price=price,
+            unit_price=price,
         )

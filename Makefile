@@ -7,6 +7,7 @@ lint:
 	poetry check
 	poetry run ruff check
 	poetry run mypy src tests
+	poetry run sqlspec verify
 	zizmor .github/workflows/ --pedantic
 	hadolint Dockerfile -t style
 
@@ -15,4 +16,10 @@ test:
 
 coverage:
 	poetry run pytest --cov=src --cov-report=term-missing:skip-covered
+
+make-migration:
+	poetry run sqlspec create-migration
+
+migrate:
+	poetry run sqlspec upgrade
 

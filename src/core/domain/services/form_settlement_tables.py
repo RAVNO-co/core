@@ -21,7 +21,9 @@ def _form_settlement_table(
         settled_amount = 0
         for user_id, amount in getattr(item, collection).items():
             settled_amount += amount
-            settlement = SettlementItem(item.id, item.name, amount, item.price)
+            settlement = SettlementItem(
+                item.id, item.name, amount, item.unit_price
+            )
             mutable_table[user_id].append(settlement)
         if item.total_amount > settled_amount:
             unsettled.append(
@@ -29,7 +31,7 @@ def _form_settlement_table(
                     item.id,
                     item.name,
                     Amount(item.total_amount - settled_amount),
-                    item.price,
+                    item.unit_price,
                 )
             )
     mutable_table[None] = unsettled

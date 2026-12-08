@@ -25,7 +25,7 @@ class LineItem:
 
     name: LineItemName
     total_amount: Amount
-    price: Money
+    unit_price: Money
 
     _consumptions: Assignment = field(
         default_factory=lambda: Assignment(AssignmentKind.CONSUMER)
@@ -100,7 +100,7 @@ class LineItem:
     def can_merge(self, value: object, /) -> bool:
         if not isinstance(value, LineItem):
             return False
-        return self.name == value.name and self.price == value.price
+        return self.name == value.name and self.unit_price == value.unit_price
 
     def __iadd__(self, other: object, /) -> Self:
         if not isinstance(other, LineItem) or not self.can_merge(other):
