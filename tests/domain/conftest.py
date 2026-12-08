@@ -10,6 +10,9 @@ from core.domain.services import (
     FormPaymentTable,
     FormTransactionInstructions,
 )
+from messages.domain.services import (
+    CreateMessage,
+)
 
 
 @pytest.fixture
@@ -30,6 +33,11 @@ def create_line_item() -> CreateLineItem:
 @pytest.fixture
 def create_receipt() -> CreateReceipt:
     return CreateReceipt()
+
+
+@pytest.fixture
+def create_message() -> CreateMessage:
+    return CreateMessage()
 
 
 @pytest.fixture

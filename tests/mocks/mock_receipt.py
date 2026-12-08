@@ -31,20 +31,20 @@ class ReceiptData(TypedDict, total=False):
 
 class ReceiptDataFactory(Protocol):
     def __call__(
-        self, min_collection_lenght: int = 0, **fields: Unpack[ReceiptData]
+        self, min_collection_length: int = 0, **fields: Unpack[ReceiptData]
     ) -> ReceiptData: ...
 
 
 class ReceiptFactory(Protocol):
     def __call__(
-        self, min_collection_lenght: int = 0, **fields: Unpack[ReceiptData]
+        self, min_collection_length: int = 0, **fields: Unpack[ReceiptData]
     ) -> Receipt: ...
 
 
 def receipt_schema_factory(
-    field: Field, min_collection_lenght: int
+    field: Field, min_collection_length: int
 ) -> CallableSchema:
-    line_item_schema = line_item_schema_factory(field, min_collection_lenght)
+    line_item_schema = line_item_schema_factory(field, min_collection_length)
 
     def bulk_line_item_schema() -> tuple[LineItemData, ...]:
         return tuple(
@@ -53,7 +53,7 @@ def receipt_schema_factory(
                 cast(LineItemData, line_item_schema())
                 for _ in range(
                     field(
-                        "integer_number", start=min_collection_lenght, end=10
+                        "integer_number", start=min_collection_length, end=10
                     )
                 )
             )
@@ -82,11 +82,11 @@ def receipt_schema_factory(
 @pytest.fixture
 def receipt_data_factory(mimesis_field: Field) -> ReceiptDataFactory:
     def factory(
-        min_collection_lenght: int = 0, **fields: Unpack[ReceiptData]
+        min_collection_length: int = 0, **fields: Unpack[ReceiptData]
     ) -> ReceiptData:
         schema = Schema(
             schema=receipt_schema_factory(
-                mimesis_field, min_collection_lenght
+                mimesis_field, min_collection_length
             ),
             iterations=1,
         )
@@ -109,9 +109,9 @@ def receipt_factory(
     real_user_factory: RealUserFactory,
 ) -> ReceiptFactory:
     def factory(
-        min_collection_lenght: int = 0, **fields: Unpack[ReceiptData]
+        min_collection_length: int = 0, **fields: Unpack[ReceiptData]
     ) -> Receipt:
-        data = receipt_data_factory(min_collection_lenght, **fields)
+        data = receipt_data_factory(min_collection_length, **fields)
         author = real_user_factory(id=data["author_id"])
 
         receipt = create_receipt(author, data["title"])

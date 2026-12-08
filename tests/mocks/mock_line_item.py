@@ -28,18 +28,18 @@ class LineItemData(TypedDict, total=False):
 
 class LineItemDataFactory(Protocol):
     def __call__(
-        self, min_collection_lenght: int = 0, **fields: Unpack[LineItemData]
+        self, min_collection_length: int = 0, **fields: Unpack[LineItemData]
     ) -> LineItemData: ...
 
 
 class LineItemFactory(Protocol):
     def __call__(
-        self, min_collection_lenght: int = 0, **fields: Unpack[LineItemData]
+        self, min_collection_length: int = 0, **fields: Unpack[LineItemData]
     ) -> LineItem: ...
 
 
 def line_item_schema_factory(
-    field: Field, min_collection_lenght: int
+    field: Field, min_collection_length: int
 ) -> CallableSchema:
     assignment_schema = assignment_schema_factory(field)
 
@@ -50,7 +50,7 @@ def line_item_schema_factory(
                 assignment_schema()
                 for _ in range(
                     field(
-                        "integer_number", start=min_collection_lenght, end=100
+                        "integer_number", start=min_collection_length, end=100
                     )
                 )
             )
@@ -77,11 +77,11 @@ def line_item_schema_factory(
 @pytest.fixture
 def line_item_data_factory(mimesis_field: Field) -> LineItemDataFactory:
     def factory(
-        min_collection_lenght: int = 0, **fields: Unpack[LineItemData]
+        min_collection_length: int = 0, **fields: Unpack[LineItemData]
     ) -> LineItemData:
         schema = Schema(
             schema=line_item_schema_factory(
-                mimesis_field, min_collection_lenght
+                mimesis_field, min_collection_length
             ),
             iterations=1,
         )
@@ -114,10 +114,10 @@ def line_item_factory(
     line_item_data_factory: LineItemDataFactory,
 ) -> LineItemFactory:
     def factory(
-        min_collection_lenght: int = 0, **fields: Unpack[LineItemData]
+        min_collection_length: int = 0, **fields: Unpack[LineItemData]
     ) -> LineItem:
         data = line_item_data_factory(
-            min_collection_lenght=min_collection_lenght, **fields
+            min_collection_length=min_collection_length, **fields
         )
         return map_mock_line_item(data)
 
