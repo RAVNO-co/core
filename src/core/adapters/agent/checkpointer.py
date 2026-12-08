@@ -8,6 +8,8 @@ from psycopg_pool import AsyncConnectionPool
 serde = JsonPlusSerializer(
     allowed_msgpack_modules=(
         ("core.domain.models.receipt", "Receipt"),
+        ("core.domain.value_objects.amount", "Amount"),
+        ("core.domain.value_objects.amount", "Money"),
         ("core.domain.models.user", "RealUser"),
         ("core.domain.models.user", "DummyUser"),
         ("core.domain.models.line_item", "LineItem"),
