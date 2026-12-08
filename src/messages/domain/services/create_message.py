@@ -1,24 +1,24 @@
-from datetime import UTC, datetime
 from uuid import uuid7
 
-from messages.domain.models import RealUser, Message
-from messages.domain.value_objects import MessageID, MessageText, ReceiptID, FilePointer
+from core.domain.value_objects import ReceiptID, UserID
+from messages.domain.models import FilePointer, Message
+from messages.domain.value_objects import MessageID, MessageText
 
 
 class CreateMessage:
     def __call__(
-            self,
-            author: RealUser,
-            text: MessageText,
-            receipt_id: ReceiptID,
-            images: list[FilePointer],
-            audios: list[FilePointer],
-        ) -> Message:
+        self,
+        text: MessageText,
+        images: list[FilePointer],
+        audios: list[FilePointer],
+        author_id: UserID,
+        receipt_id: ReceiptID,
+    ) -> Message:
         return Message(
             id=MessageID(uuid7()),
+            text=text,
             images=images,
             audios=audios,
-            text=text,
-            author_id=author.id,
-            receipt_id=receipt_id
+            author_id=author_id,
+            receipt_id=receipt_id,
         )

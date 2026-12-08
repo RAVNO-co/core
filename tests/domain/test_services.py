@@ -15,10 +15,14 @@ from core.domain.services import (
     FormPaymentTable,
     FormTransactionInstructions,
 )
+from messages.domain.services import (
+    CreateMessage,
+)
 from tests.domain.asserts import assert_matched_settlements_and_assignes
 from tests.domain.setups import fulfill_receipt
 from tests.mocks import (
     LineItemData,
+    MessageData,
     RealUserFactory,
     ReceiptData,
     ReceiptFactory,
@@ -71,6 +75,20 @@ def test_receipt_creation(
     assert len(receipt.participant_ids) == 1
     assert receipt.participant_ids.pop() == author.id
     assert not receipt.items
+
+
+def test_message_creation(
+    create_message: CreateMessage,
+    message_data: MessageData,
+) -> None:
+    receipt = create_message(
+        text=message_data["text"],
+        images=message_data["images"],
+        audios=message_data["audios"],
+        author_id=message_data["author_id"],
+        receipt_id=message_data["receipt_id"],
+    )
+    assert receipt.author_id == message_data["author_id"]
 
 
 def test_consuption_table_forming(

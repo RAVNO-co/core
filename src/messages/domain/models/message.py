@@ -1,10 +1,12 @@
 from dataclasses import dataclass
 
+from core.domain.value_objects import ReceiptID, UserID
 from messages.domain.value_objects import (
-    UserID,
     MessageID,
-    ReceiptID,
     MessageText,
+)
+
+from .file_pointer import (
     FilePointer,
 )
 

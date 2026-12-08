@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from .types import Filename
+from messages.domain.value_objects import Filename
 
 
 @dataclass(frozen=True, slots=True)
