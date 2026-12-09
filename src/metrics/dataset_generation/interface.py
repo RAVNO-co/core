@@ -34,12 +34,12 @@ def generate_dataset_cmd(number_of_tests: int, dataset_name: str) -> None:
         payments = [
             payment
             for line_item in items.bill.lines
-            for payment in line_item._payments
+            for payment in line_item.payments
         ]
         consumptions = [
             consumption
             for line_item in items.bill.lines
-            for consumption in line_item._consumptions
+            for consumption in line_item.consumptions
         ]
 
         for mood in MOODS:
