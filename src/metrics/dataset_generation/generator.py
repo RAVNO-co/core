@@ -1,12 +1,10 @@
+import random
 import uuid
-from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
-from random import choice, randint
 
 from pydantic.dataclasses import dataclass
 
-from core.domain.models import LineItem, Receipt
 from core.domain.models.user import DummyUser, User
 from core.domain.value_objects import (
     Amount,
@@ -63,9 +61,9 @@ class TestGenerator:
     def generate_test_input(self) -> TestInputDTO:
         menu = self._create_menu()
 
-        users = self._create_participants(randint(1, 10))
-        consumptions = self._create_consumptions(menu, users)
+        users = self._create_participants(random.randint(1, 10))
         payments = self._create_payments(menu, users)
+        consumptions = self._create_consumptions(payments, users)
 
         return TestInputDTO(
             users=users, consumptions=consumptions, payments=payments
@@ -74,7 +72,7 @@ class TestGenerator:
     def _create_menu(self) -> Menu:
         return Menu(
             positions=[
-                Position(name=meal, price=randint(100, 1000))
+                Position(name=meal, price=random.randint(100, 1000))
                 for meal in self.variant_target_meals
             ]
         )
@@ -82,7 +80,7 @@ class TestGenerator:
     def _create_participants(self, users_count: int) -> list[User]:
         users: list[User] = []
         for _ in range(users_count):
-            user_name = choice(self.variant_target_names)
+            user_name = random.choice(self.variant_target_names)
             user_id = uuid.uuid4()
             users.append(
                 DummyUser(id=UserID(user_id), nickname=UserNickname(user_name))
@@ -90,35 +88,65 @@ class TestGenerator:
         return users
 
     @staticmethod
-    def _create_settlement_table[T: (ConsumptionTable, PaymentTable)](
-        menu: Menu,
-        users: list[User],
-        table_type: Callable[[dict[UserID | None, Settlement]], T],
-    ) -> T:
-        table = table_type({})
+    def _create_payments(menu: Menu, users: list[User]) -> PaymentTable:
+        payments: PaymentTable = PaymentTable({})
 
         for user in users:
             items = [
                 SettlementItem(
                     name=LineItemName(pos.name),
-                    amount=Amount(Decimal(randint(5, 30)) / 10),
+                    amount=Amount(Decimal(random.randint(5, 30)) / 10),
                     price=Money(Decimal(pos.price)),
                 )
-                for pos in (
-                    choice(menu.positions) for _ in range(randint(1, 5))
-                )
+                for pos in (random.choice(menu.positions) for _ in range(1, 5))
             ]
-            table[user.id] = Settlement(items=items)
+            payments[user.id] = Settlement(items=items)
 
-        return table
+        return payments
 
+    @staticmethod
     def _create_consumptions(
-        self, menu: Menu, users: list[User]
+        payments: PaymentTable, users: list[User]
     ) -> ConsumptionTable:
-        return self._create_settlement_table(menu, users, ConsumptionTable)
+        items_by_user: dict[UserID, list[SettlementItem]] = {
+            user.id: [] for user in users
+        }
 
-    def _create_payments(self, menu: Menu, users: list[User]) -> PaymentTable:
-        return self._create_settlement_table(menu, users, PaymentTable)
+        for payer_settlement in payments.values():
+            for item in payer_settlement.items:
+                remaining = item.amount
+
+                consumers = random.sample(
+                    users,
+                    k=random.randint(1, len(users)),
+                )
+
+                for consumer in consumers[:-1]:
+                    portion = remaining * Amount(random.random())
+                    remaining -= portion
+
+                    items_by_user[consumer.id].append(
+                        SettlementItem(
+                            name=item.name,
+                            amount=portion,
+                            price=item.price,
+                        )
+                    )
+
+                items_by_user[consumers[-1].id].append(
+                    SettlementItem(
+                        name=item.name,
+                        amount=remaining,
+                        price=item.price,
+                    )
+                )
+
+        return ConsumptionTable(
+            {
+                user_id: Settlement(items=tuple(items))
+                for user_id, items in items_by_user.items()
+            }
+        )
 
     @staticmethod
     def _build_users_mapping(users: list[User]) -> dict[UserID, str]:
