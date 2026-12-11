@@ -2,7 +2,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Annotated, Literal, NewType
 
-from annotated_types import Gt
+from annotated_types import DocInfo, Gt
 
 from .amount import Amount, Money
 from .types import LineItemID, LineItemName, UserID
@@ -26,10 +26,9 @@ class Settlement:
 
 @dataclass(frozen=True, slots=True)
 class SettlementItem:
-    line_item_id: LineItemID
     name: LineItemName
-    amount: Amount
-    price: Annotated[Money, Gt(0)]
+    amount: Annotated[Amount, DocInfo("Fraction that the user owns")]
+    price: Annotated[Money, Gt(0), DocInfo("Price for one whole unit")]
 
 
 PaymentTable = NewType("PaymentTable", dict[UserID | None, Settlement])

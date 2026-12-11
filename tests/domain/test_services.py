@@ -84,6 +84,8 @@ def test_receipt_creation(
         pytest.param("form_payment_table", "payments", id="payment"),
     ],
 )
+
+
 def test_assignment_table_forming(
     request: pytest.FixtureRequest,
     receipt: Receipt,
