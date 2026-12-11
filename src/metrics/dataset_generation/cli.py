@@ -10,7 +10,6 @@ from metrics.dataset_generation.texts import (
     VARIANT_TARGET_NAMES,
 )
 
-client = Mock()
 langfuse_sdk = Mock()
 
 
