@@ -16,9 +16,11 @@ langfuse_sdk = Mock()
 
 @click.command()
 @click.option(
-    "-n", "number_of_tests", help="number of tests created", type=int
+    "-n", "--number_of_tests", help="number of tests created", type=int
 )
-@click.option("--dataset-name", "dataset_name", type=str)
+@click.option(
+    "--name", "dataset_name", help="name of dataset to be created", type=str
+)
 def generate_dataset_cmd(number_of_tests: int, dataset_name: str) -> None:
     generator = TestGenerator(
         variant_target_meals=VARIANT_TARGET_MEALS,
