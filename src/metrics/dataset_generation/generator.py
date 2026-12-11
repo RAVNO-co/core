@@ -1,38 +1,25 @@
 import uuid
-from datetime import UTC, datetime
+from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
 from random import choice, randint
 
-from langchain.agents import create_agent
-from langchain_core.messages import HumanMessage
-from langchain_openrouter import ChatOpenRouter
 from pydantic.dataclasses import dataclass
 
 from core.domain.models import LineItem, Receipt
 from core.domain.models.user import DummyUser, User
 from core.domain.value_objects import (
     Amount,
-    LineItemID,
+    ConsumptionTable,
     LineItemName,
     Money,
-    ReceiptID,
-    ReceiptTitle,
+    PaymentTable,
+    Settlement,
+    SettlementItem,
     UserID,
     UserNickname,
 )
 from metrics.dataset_generation.texts import PROMPT_TEMPLATE
-
-
-@dataclass(frozen=True)
-class TestItem:
-    """Item used for testing receipt-splitting model"""
-
-    id: int
-    target: Receipt
-    bill: Bill
-    user_message: str
-    participants: list[User]
 
 
 @dataclass(frozen=True)
@@ -44,7 +31,7 @@ class Bill:
 
 @dataclass(frozen=True)
 class Menu:
-    """Initial menu of restuarant"""
+    """Initial menu of restaurant"""
 
     positions: list[Position]
 
@@ -57,43 +44,38 @@ class Position:
     price: int
 
 
+@dataclass(frozen=True)
+class TestInputDTO:
+    """Generated users, consumptions, payments"""
+
+    users: list[User]
+    consumptions: ConsumptionTable
+    payments: PaymentTable
+
+
 BASE_DIR = Path(__file__).resolve().parent
 
 
-class TestCreator:
+class TestGenerator:
     def __init__(
         self,
         variant_target_meals: list[str],
         variant_target_names: list[str],
-        client: ChatOpenRouter,
         prompt_template: str = PROMPT_TEMPLATE,
     ) -> None:
         self.variant_target_meals = variant_target_meals
         self.variant_target_names = variant_target_names
         self.prompt_template = prompt_template
-        self.model = create_agent(client)
 
-    def generate_test_item(self, test_id: int) -> TestItem:
+    def generate_test_input(self) -> TestInputDTO:
         menu = self._create_menu()
+
         users = self._create_participants(randint(1, 10))
-        target = self._create_target(menu, users)
-        users_mapping = self._build_users_mapping(users)
-        return TestItem(
-            id=test_id,
-            target=target,
-            bill=self._make_bill(target),
-            user_message=self.model.invoke(
-                {
-                    "messages": [
-                        HumanMessage(
-                            content=self._target_to_prompt(
-                                target, users_mapping
-                            )
-                        )
-                    ]
-                }
-            )["messages"][-1].content,
-            participants=users,
+        consumptions = self._create_consumptions(menu, users)
+        payments = self._create_payments(menu, users)
+
+        return TestInputDTO(
+            users=users, consumptions=consumptions, payments=payments
         )
 
     def _create_menu(self) -> Menu:
@@ -115,35 +97,35 @@ class TestCreator:
         return users
 
     @staticmethod
-    def _create_target(menu: Menu, users: list[User]) -> Receipt:
-        participant_ids: set[UserID] = set()
-        items: dict[LineItemID, LineItem] = {}
+    def _create_settlement_table[T: (ConsumptionTable, PaymentTable)](
+        menu: Menu,
+        users: list[User],
+        table_type: Callable[[dict[UserID | None, Settlement]], T],
+    ) -> T:
+        table = table_type({})
 
         for user in users:
-            meals = [
-                LineItem(
-                    id=LineItemID(uuid.uuid4()),
+            items = [
+                SettlementItem(
                     name=LineItemName(pos.name),
-                    total_amount=Amount(Decimal(randint(10, 30)) / 10),
+                    amount=Amount(Decimal(randint(5, 30)) / 10),
                     price=Money(Decimal(pos.price)),
                 )
                 for pos in (
                     choice(menu.positions) for _ in range(randint(1, 5))
                 )
             ]
-            for meal in meals:
-                items[meal.id] = meal
-                meal.add_consumption(user.id, meal.total_amount)
-            participant_ids.add(user.id)
+            table[user.id] = Settlement(items=items)
 
-        return Receipt(
-            participant_ids=participant_ids,
-            id=ReceiptID(uuid.uuid4()),
-            created_at=datetime.now(UTC),
-            title=ReceiptTitle("123"),
-            author_id=users[0].id,
-            _items=items,
-        )
+        return table
+
+    def _create_consumptions(
+        self, menu: Menu, users: list[User]
+    ) -> ConsumptionTable:
+        return self._create_settlement_table(menu, users, ConsumptionTable)
+
+    def _create_payments(self, menu: Menu, users: list[User]) -> PaymentTable:
+        return self._create_settlement_table(menu, users, PaymentTable)
 
     @staticmethod
     def _build_users_mapping(users: list[User]) -> dict[UserID, str]:
@@ -153,17 +135,3 @@ class TestCreator:
     def _make_bill(target: Receipt) -> Bill:
 
         return Bill(lines=[*target.items])
-
-    def _target_to_prompt(
-        self, target: Receipt, user_mapping: dict[UserID, str]
-    ) -> str:
-        lines: list[str] = []
-
-        for i, item in enumerate(target.items, start=1):
-            meals_list = ", ".join(item.name) if item else "ничего"
-
-            for user_id in item.consumptions:
-                user_name = user_mapping[user_id]
-                lines.append(f"{i}. {user_name} ел: {meals_list}")
-
-        return self.prompt_template.format(lines="\n".join(lines))
