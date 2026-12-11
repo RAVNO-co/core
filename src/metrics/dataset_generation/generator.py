@@ -23,13 +23,6 @@ from metrics.dataset_generation.texts import PROMPT_TEMPLATE
 
 
 @dataclass(frozen=True)
-class Bill:
-    """Bill that party was given"""
-
-    lines: list[LineItem]
-
-
-@dataclass(frozen=True)
 class Menu:
     """Initial menu of restaurant"""
 
@@ -130,8 +123,3 @@ class TestGenerator:
     @staticmethod
     def _build_users_mapping(users: list[User]) -> dict[UserID, str]:
         return {user.id: user.nickname for user in users}
-
-    @staticmethod
-    def _make_bill(target: Receipt) -> Bill:
-
-        return Bill(lines=[*target.items])
