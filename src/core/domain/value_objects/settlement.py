@@ -5,7 +5,7 @@ from typing import Annotated, Literal, NewType
 from annotated_types import DocInfo, Gt
 
 from .amount import Amount, Money
-from .types import LineItemID, LineItemName, UserID
+from .types import LineItemName, UserID
 
 
 @dataclass(init=False, frozen=True, slots=True)
