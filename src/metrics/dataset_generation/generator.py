@@ -44,9 +44,6 @@ class TestInputDTO:
     payments: PaymentTable
 
 
-BASE_DIR = Path(__file__).resolve().parent
-
-
 class TestGenerator:
     def __init__(
         self,
