@@ -18,17 +18,19 @@ from core.domain.services import (
     FormTransactionInstructions,
 )
 from messages.domain.services import (
-    CreateMessage,
+    CreateAgentMessage,
+    CreateUserMessage,
 )
 from tests.domain.asserts import assert_matched_settlements_and_assignes
 from tests.domain.setups import fulfill_receipt
 from tests.mocks import (
+    AgentMessageData,
     LineItemData,
-    MessageData,
     RealUserFactory,
     ReceiptData,
     ReceiptFactory,
     UserData,
+    UserMessageData,
 )
 
 
@@ -79,19 +81,31 @@ def test_receipt_creation(
     assert not receipt.items
 
 
-def test_message_creation(
-    create_message: CreateMessage,
-    message_data: MessageData,
+def test_agent_message_creation(
+    create_agent_message: CreateAgentMessage,
+    agent_message_data: AgentMessageData,
 ) -> None:
-    receipt = create_message(
-        text=message_data["text"],
-        images=message_data["images"],
-        audios=message_data["audios"],
-        author_id=message_data["author_id"],
-        receipt_id=message_data["receipt_id"],
+    agent_message = create_agent_message(
+        text=agent_message_data["text"],
+        receipt_id=agent_message_data["receipt_id"],
     )
-    assert receipt.author_id == message_data["author_id"]
+    assert agent_message
 
+
+def test_user_message_creation(
+    create_user_message: CreateUserMessage,
+    real_user_factory: RealUserFactory,
+    user_message_data: UserMessageData,
+) -> None:
+    author = real_user_factory(id=user_message_data["author_id"])
+
+    user_message = create_user_message(
+        text=user_message_data["text"],
+        attachments=user_message_data["attachments"],
+        author=author,
+        receipt_id=user_message_data["receipt_id"],
+    )
+    assert user_message.author_id == author.id
 
 
 @pytest.mark.parametrize(

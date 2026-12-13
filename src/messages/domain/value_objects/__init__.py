@@ -1,5 +1,8 @@
 from .types import (
-    Filename as Filename,
+    AttachmentType as AttachmentType,
+)
+from .types import (
+    FilePath as FilePath,
 )
 from .types import (
     MessageID as MessageID,

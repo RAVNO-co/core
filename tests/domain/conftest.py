@@ -10,9 +10,7 @@ from core.domain.services import (
     FormPaymentTable,
     FormTransactionInstructions,
 )
-from messages.domain.services import (
-    CreateMessage,
-)
+from messages.domain.services import CreateAgentMessage, CreateUserMessage
 
 
 @pytest.fixture
@@ -36,8 +34,13 @@ def create_receipt() -> CreateReceipt:
 
 
 @pytest.fixture
-def create_message() -> CreateMessage:
-    return CreateMessage()
+def create_agent_message() -> CreateAgentMessage:
+    return CreateAgentMessage()
+
+
+@pytest.fixture
+def create_user_message() -> CreateUserMessage:
+    return CreateUserMessage()
 
 
 @pytest.fixture

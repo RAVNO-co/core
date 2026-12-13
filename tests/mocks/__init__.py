@@ -1,4 +1,25 @@
 from .conftest import mimesis_field as mimesis_field
+from .mock_agent_message import (
+    AgentMessageData as AgentMessageData,
+)
+from .mock_agent_message import (
+    AgentMessageDataFactory as AgentMessageDataFactory,
+)
+from .mock_agent_message import (
+    AgentMessageFactory as AgentMessageFactory,
+)
+from .mock_agent_message import (
+    agent_message as agent_message,
+)
+from .mock_agent_message import (
+    agent_message_data as agent_message_data,
+)
+from .mock_agent_message import (
+    agent_message_data_factory as agent_message_data_factory,
+)
+from .mock_agent_message import (
+    agent_message_factory as agent_message_factory,
+)
 from .mock_assignment import (
     AssignmentData as AssignmentData,
 )
@@ -11,26 +32,26 @@ from .mock_assignment import (
 from .mock_assignment import (
     assignment_data_factory as assignment_data_factory,
 )
-from .mock_file_pointer import (
-    FilePointerData as FilePointerData,
+from .mock_attachment import (
+    AttachmentData as AttachmentData,
 )
-from .mock_file_pointer import (
-    FilePointerDataFactory as FilePointerDataFactory,
+from .mock_attachment import (
+    AttachmentDataFactory as AttachmentDataFactory,
 )
-from .mock_file_pointer import (
-    FilePointerFactory as FilePointerFactory,
+from .mock_attachment import (
+    AttachmentFactory as AttachmentFactory,
 )
-from .mock_file_pointer import (
-    file_pointer as file_pointer,
+from .mock_attachment import (
+    attachment as attachment,
 )
-from .mock_file_pointer import (
-    file_pointer_data as file_pointer_data,
+from .mock_attachment import (
+    attachment_data as attachment_data,
 )
-from .mock_file_pointer import (
-    file_pointer_data_factory as file_pointer_data_factory,
+from .mock_attachment import (
+    attachment_data_factory as attachment_data_factory,
 )
-from .mock_file_pointer import (
-    file_pointer_factory as file_pointer_factory,
+from .mock_attachment import (
+    attachment_factory as attachment_factory,
 )
 from .mock_line_item import (
     LineItemData as LineItemData,
@@ -52,27 +73,6 @@ from .mock_line_item import (
 )
 from .mock_line_item import (
     line_item_factory as line_item_factory,
-)
-from .mock_message import (
-    MessageData as MessageData,
-)
-from .mock_message import (
-    MessageDataFactory as MessageDataFactory,
-)
-from .mock_message import (
-    MessageFactory as MessageFactory,
-)
-from .mock_message import (
-    message as message,
-)
-from .mock_message import (
-    message_data as message_data,
-)
-from .mock_message import (
-    message_data_factory as message_data_factory,
-)
-from .mock_message import (
-    message_factory as message_factory,
 )
 from .mock_receipt import (
     ReceiptData as ReceiptData,
@@ -124,4 +124,25 @@ from .mock_user import (
 )
 from .mock_user import (
     user_data_factory as user_data_factory,
+)
+from .mock_user_message import (
+    UserMessageData as UserMessageData,
+)
+from .mock_user_message import (
+    UserMessageDataFactory as UserMessageDataFactory,
+)
+from .mock_user_message import (
+    UserMessageFactory as UserMessageFactory,
+)
+from .mock_user_message import (
+    user_message as user_message,
+)
+from .mock_user_message import (
+    user_message_data as user_message_data,
+)
+from .mock_user_message import (
+    user_message_data_factory as user_message_data_factory,
+)
+from .mock_user_message import (
+    user_message_factory as user_message_factory,
 )

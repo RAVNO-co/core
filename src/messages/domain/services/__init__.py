@@ -1,2 +1,3 @@
-from .create_file_pointer import CreateFilePointer as CreateFilePointer
-from .create_message import CreateMessage as CreateMessage
+from .create_agent_message import CreateAgentMessage as CreateAgentMessage
+from .create_attachment import CreateAttachment as CreateAttachment
+from .create_user_message import CreateUserMessage as CreateUserMessage

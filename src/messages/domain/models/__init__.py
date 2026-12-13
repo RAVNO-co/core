@@ -1,6 +1,9 @@
-from .file_pointer import (
-    FilePointer as FilePointer,
+from .attachment import (
+    Attachment as Attachment,
 )
 from .message import (
-    Message as Message,
+    AgentMessage as AgentMessage,
+)
+from .message import (
+    UserMessage as UserMessage,
 )

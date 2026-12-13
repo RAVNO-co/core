@@ -6,16 +6,23 @@ from messages.domain.value_objects import (
     MessageText,
 )
 
-from .file_pointer import (
-    FilePointer,
+from .attachment import (
+    Attachment,
 )
 
 
 @dataclass
-class Message:
+class UserMessage:
     id: MessageID
     text: MessageText
-    images: list[FilePointer]
-    audios: list[FilePointer]
+    attachments: list[Attachment]
     author_id: UserID
     receipt_id: ReceiptID
+
+
+@dataclass
+class AgentMessage:
+    id: MessageID
+    text: MessageText
+    receipt_id: ReceiptID
+    # receipt_diff
