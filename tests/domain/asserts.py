@@ -62,5 +62,5 @@ def assert_matched_settlements_and_assignes(
             assert any(
                 user_id in getattr(line_item, collection)
                 and getattr(line_item, collection)[user_id] == item.amount
-                for line_item in receipt._items.values()
+                for line_item in receipt.items
             )
