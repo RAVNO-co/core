@@ -131,7 +131,9 @@ ignore = [
 ]
 "src/metrics/dataset_generation/generator.py" = [
 "suspicious-non-cryptographic-random-usage", # Fixtures do not need cryptographic random
-
+]
+"src/metrics/dataset_generation/texts.py" = [
+"ambiguous-unicode-character-string", # Fixture contents use cyrillic excessively
 ]
 
 [tool.coverage.report]
