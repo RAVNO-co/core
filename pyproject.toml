@@ -17,7 +17,6 @@ dependencies = [
     "jinja2 (>=3.1.6,<4.0.0)",
     "langgraph (>=1.2.20,<2.0.0)",
     "langfuse (>=5.2.0,<6.0.0)",
-    "click (>=8.5.1,<9.0.0)",
 ]
 
 [dependency-groups]
@@ -32,8 +31,11 @@ dev = [
     "mimesis>=21.0.0",
     "pytz>=2026.3.post1",  # mimesis timezone dependency
 ]
+metrics = [
+    "rich-click (>=1.9.9,<2.0.0)",
+    "langfuse-sdk (>=1.0.0,<2.0.0)"
+]
 
-eval = []
 
 [tool.poetry]
 package-mode = false
