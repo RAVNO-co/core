@@ -60,6 +60,7 @@ def assert_matched_settlements_and_assignes(
                 # if all settled values match unsettled values will match too
                 continue
             assert any(
-                getattr(line_item, collection).get(user_id) == item.amount
+                user_id in getattr(line_item, collection)
+                and getattr(line_item, collection)[user_id] == item.amount
                 for line_item in receipt._items.values()
             )
