@@ -1,22 +1,25 @@
 import random
-import uuid
 from decimal import Decimal
+from typing import NewType
 
 from pydantic.dataclasses import dataclass
 
-from core.domain.models.user import DummyUser, User
 from core.domain.value_objects import (
     Amount,
-    ConsumptionTable,
     LineItemName,
     Money,
-    PaymentTable,
     Settlement,
     SettlementItem,
-    UserID,
     UserNickname,
 )
 from metrics.dataset_generation.texts import PROMPT_TEMPLATE
+
+PaymentNameTable = NewType(
+    "PaymentNameTable", dict[UserNickname | None, Settlement]
+)
+ConsumptionNameTable = NewType(
+    "ConsumptionNameTable", dict[UserNickname | None, Settlement]
+)
 
 
 @dataclass(frozen=True)
@@ -38,9 +41,9 @@ class GoodsFixture:
 class TestInputDTO:
     """Generated users, consumptions, payments"""
 
-    users: list[User]
-    consumptions: ConsumptionTable
-    payments: PaymentTable
+    users: list[UserNickname]
+    consumptions: ConsumptionNameTable
+    payments: PaymentNameTable
 
 
 class TestGenerator:
@@ -57,7 +60,7 @@ class TestGenerator:
     def generate_test_input(self) -> TestInputDTO:
         menu = self._create_menu()
 
-        users = self._create_participants(random.randint(1, 10))
+        users = self._create_usernames(random.randint(1, 10))
         payments = self._create_payments(menu, users)
         consumptions = self._create_consumptions(payments, users)
 
@@ -73,21 +76,21 @@ class TestGenerator:
             ]
         )
 
-    def _create_participants(self, users_count: int) -> list[User]:
-        users: list[User] = []
-        for _ in range(users_count):
-            user_name = random.choice(self.variant_target_names)
-            user_id = uuid.uuid4()
-            users.append(
-                DummyUser(id=UserID(user_id), nickname=UserNickname(user_name))
+    def _create_usernames(self, users_count: int) -> list[UserNickname]:
+        return [
+            UserNickname(username)
+            for username in random.sample(
+                self.variant_target_names, k=users_count
             )
-        return users
+        ]
 
     @staticmethod
-    def _create_payments(menu: GoodsFixtureList, users: list[User]) -> PaymentTable:
-        payments: PaymentTable = PaymentTable({})
+    def _create_payments(
+        menu: GoodsFixtureList, users: list[UserNickname]
+    ) -> PaymentNameTable:
+        payments: PaymentNameTable = PaymentNameTable({})
 
-        for user in users:
+        for username in users:
             items = [
                 SettlementItem(
                     name=LineItemName(pos.name),
@@ -96,17 +99,15 @@ class TestGenerator:
                 )
                 for pos in (random.choice(menu.items) for _ in range(1, 5))
             ]
-            payments[user.id] = Settlement(items=items)
+            payments[username] = Settlement(items=items)
 
         return payments
 
     @staticmethod
     def _create_consumptions(
-        payments: PaymentTable, users: list[User]
-    ) -> ConsumptionTable:
-        items_by_user: dict[UserID, list[SettlementItem]] = {
-            user.id: [] for user in users
-        }
+        payments: PaymentNameTable, users: list[UserNickname]
+    ) -> ConsumptionNameTable:
+        items_by_user: dict[UserNickname, list[SettlementItem]] = {}
 
         for payer_settlement in payments.values():
             for item in payer_settlement.items:
@@ -121,7 +122,7 @@ class TestGenerator:
                     portion = remaining * Amount(random.random())
                     remaining -= portion
 
-                    items_by_user[consumer.id].append(
+                    items_by_user[consumer].append(
                         SettlementItem(
                             name=item.name,
                             amount=portion,
@@ -129,7 +130,7 @@ class TestGenerator:
                         )
                     )
 
-                items_by_user[consumers[-1].id].append(
+                items_by_user[consumers[-1]].append(
                     SettlementItem(
                         name=item.name,
                         amount=remaining,
@@ -137,13 +138,9 @@ class TestGenerator:
                     )
                 )
 
-        return ConsumptionTable(
+        return ConsumptionNameTable(
             {
-                user_id: Settlement(items=tuple(items))
-                for user_id, items in items_by_user.items()
+                username: Settlement(items=tuple(items))
+                for username, items in items_by_user.items()
             }
         )
-
-    @staticmethod
-    def _build_users_mapping(users: list[User]) -> dict[UserID, str]:
-        return {user.id: user.nickname for user in users}
