@@ -1,7 +1,6 @@
 import random
 import uuid
 from decimal import Decimal
-from pathlib import Path
 
 from pydantic.dataclasses import dataclass
 
@@ -21,15 +20,15 @@ from metrics.dataset_generation.texts import PROMPT_TEMPLATE
 
 
 @dataclass(frozen=True)
-class Menu:
-    """Initial menu of restaurant"""
+class GoodsFixtureList:
+    """Assortment of mocks"""
 
-    positions: list[Position]
+    items: list[GoodsFixture]
 
 
 @dataclass(frozen=True)
-class Position:
-    """Menu containment"""
+class GoodsFixture:
+    """Mock goods"""
 
     name: str
     price: int
@@ -66,10 +65,10 @@ class TestGenerator:
             users=users, consumptions=consumptions, payments=payments
         )
 
-    def _create_menu(self) -> Menu:
-        return Menu(
-            positions=[
-                Position(name=meal, price=random.randint(100, 1000))
+    def _create_menu(self) -> GoodsFixtureList:
+        return GoodsFixtureList(
+            items=[
+                GoodsFixture(name=meal, price=random.randint(100, 1000))
                 for meal in self.variant_target_meals
             ]
         )
@@ -85,7 +84,7 @@ class TestGenerator:
         return users
 
     @staticmethod
-    def _create_payments(menu: Menu, users: list[User]) -> PaymentTable:
+    def _create_payments(menu: GoodsFixtureList, users: list[User]) -> PaymentTable:
         payments: PaymentTable = PaymentTable({})
 
         for user in users:
@@ -95,7 +94,7 @@ class TestGenerator:
                     amount=Amount(Decimal(random.randint(5, 30)) / 10),
                     price=Money(Decimal(pos.price)),
                 )
-                for pos in (random.choice(menu.positions) for _ in range(1, 5))
+                for pos in (random.choice(menu.items) for _ in range(1, 5))
             ]
             payments[user.id] = Settlement(items=items)
 
