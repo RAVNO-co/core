@@ -38,7 +38,14 @@ metrics = [
 
 
 [tool.poetry]
-package-mode = false
+package-mode = true
+packages = [
+      { include = "core", from = "src" },
+      { include = "metrics", from = "src" },
+  ]
+
+[tool.poetry.scripts]
+create-dataset = "metrics.dataset_generation.cli:generate_dataset_cmd"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -121,6 +128,10 @@ ignore = [
 ]
 "src/core/adapters/agent/tools/*" = [
     "line-too-long"  #  Tools docstrings is used by llm and should have exact formatting
+]
+"src/metrics/dataset_generation/generator.py" = [
+"suspicious-non-cryptographic-random-usage", # Fixtures do not need cryptographic random
+
 ]
 
 [tool.coverage.report]
