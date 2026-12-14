@@ -107,7 +107,9 @@ class TestGenerator:
     def _create_consumptions(
         payments: PaymentNameTable, users: list[UserNickname]
     ) -> ConsumptionNameTable:
-        items_by_user: dict[UserNickname, list[SettlementItem]] = {}
+        items_by_user: dict[UserNickname, list[SettlementItem]] = {
+            user: [] for user in users
+        }
 
         for payer_settlement in payments.values():
             for item in payer_settlement.items:
