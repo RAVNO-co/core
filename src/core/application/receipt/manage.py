@@ -46,7 +46,7 @@ class ManageReceipt(Interactor[ManageReceiptDTO, ManageReceiptResultDTO]):
         self, context: ManageReceiptDTO
     ) -> ManageReceiptResultDTO:
         user_id = self.user_id_provider.get_current_user_id()
-        receipt = await self.receipt_db_gateway.fetch(id=context.receipt_id)
+        receipt = await self.receipt_db_gateway.select(id=context.receipt_id)
 
         self.ensure_access_service(receipt, user_id)
 
@@ -54,7 +54,7 @@ class ManageReceipt(Interactor[ManageReceiptDTO, ManageReceiptResultDTO]):
             context.audios, context.photos
         )
         participants = list(
-            await self.user_db_gateway.fetch_many(
+            await self.user_db_gateway.select_many(
                 ids=tuple(receipt.participant_ids)
             )
         )
@@ -70,8 +70,10 @@ class ManageReceipt(Interactor[ManageReceiptDTO, ManageReceiptResultDTO]):
         )
 
         async with self.transaction_manager:
-            await self.receipt_db_gateway.save(response.updated_receipt)
-            await self.user_db_gateway.bulk_save(response.updated_participants)
+            await self.receipt_db_gateway.upsert(response.updated_receipt)
+            await self.user_db_gateway.bulk_upsert(
+                response.updated_participants
+            )
 
         return ManageReceiptResultDTO(response.answer)
 

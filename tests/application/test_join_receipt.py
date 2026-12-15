@@ -16,16 +16,16 @@ from core.domain.value_objects.types import UserID
 @pytest.fixture
 def receipt_db_gateway(receipt: Receipt) -> ReceiptDBGatewayI:
     receipt_db_gateway_mock = Mock()
-    receipt_db_gateway_mock.fetch = AsyncMock(return_value=receipt)
-    receipt_db_gateway_mock.save = AsyncMock()
+    receipt_db_gateway_mock.select = AsyncMock(return_value=receipt)
+    receipt_db_gateway_mock.upsert = AsyncMock()
     return receipt_db_gateway_mock
 
 
 @pytest.fixture
 def user_db_gateway() -> UserDBGatewayI:
     user_db_gateway_mock = Mock()
-    user_db_gateway_mock.fetch_many = AsyncMock()
-    user_db_gateway_mock.bulk_save = AsyncMock()
+    user_db_gateway_mock.select_many = AsyncMock()
+    user_db_gateway_mock.bulk_upsert = AsyncMock()
     return user_db_gateway_mock
 
 

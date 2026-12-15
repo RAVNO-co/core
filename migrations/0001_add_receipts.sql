@@ -15,12 +15,12 @@ CREATE TYPE integration_provider AS ENUM ('telegram', 'max');
 CREATE TABLE external_ids (
     user_id UUID REFERENCES users(id),
     provider integration_provider,
-    external_id UUID NOT NULL,
+    id UUID NOT NULL,
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (user_id, provider),
-    UNIQUE(provider, external_id)
+    UNIQUE(provider, id)
 );
 
 CREATE TABLE receipts (

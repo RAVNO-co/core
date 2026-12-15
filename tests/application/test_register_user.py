@@ -30,7 +30,7 @@ def create_user_service(real_user: RealUser) -> CreateRealUser:
 @pytest.fixture
 def user_db_gateway() -> UserDBGatewayI:
     user_db_gateway_mock = Mock()
-    user_db_gateway_mock.save = AsyncMock()
+    user_db_gateway_mock.upsert = AsyncMock()
     return user_db_gateway_mock
 
 
@@ -54,7 +54,7 @@ async def test_register_new_user(
     external_id_provider: ExternalIDProviderI,
 ) -> None:
     external_id_db_gateway = Mock()
-    external_id_db_gateway.save = AsyncMock()
+    external_id_db_gateway.insert = AsyncMock()
 
     interactor = RegisterUser(
         create_user_service=create_user_service,
@@ -80,7 +80,7 @@ async def test_register_already_existed_user(
     external_id_provider: ExternalIDProviderI,
 ) -> None:
     external_id_db_gateway = Mock()
-    external_id_db_gateway.save = AsyncMock(
+    external_id_db_gateway.insert = AsyncMock(
         side_effect=ExternalIDAlreadyExistsError
     )
 

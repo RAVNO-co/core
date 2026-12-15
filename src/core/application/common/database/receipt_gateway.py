@@ -14,14 +14,14 @@ class ManyReceiptFilters(TypedDict, total=False):
 
 
 class ReceiptDBGatewayI(Protocol):
-    async def fetch(self, **filters: Unpack[ReceiptFilters]) -> Receipt:
+    async def select(self, **filters: Unpack[ReceiptFilters]) -> Receipt:
         """Find receipt that satisfies all **filters
         Raises:
             ReceiptNotFoundError: receipt was not found
         """
         ...
 
-    async def fetch_many(
+    async def select_many(
         self,
         limit: int,
         cursor: ReceiptID | None = None,
@@ -32,7 +32,7 @@ class ReceiptDBGatewayI(Protocol):
         """
         ...
 
-    async def save(self, receipt: Receipt) -> None:
+    async def upsert(self, receipt: Receipt) -> None:
         """Persist a receipt
         updating an existing record when applicable
         """

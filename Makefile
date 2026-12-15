@@ -8,6 +8,7 @@ lint:
 	poetry run ruff check
 	poetry run mypy src tests
 	poetry run sqlspec verify
+	poetry run sqlfluff lint --dialect postgres src
 	zizmor .github/workflows/ --pedantic
 	hadolint Dockerfile -t style
 

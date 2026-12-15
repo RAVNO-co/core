@@ -12,7 +12,7 @@ from core.domain.models.receipt import Receipt
 @pytest.fixture
 def receipt_db_gateway(receipt: Receipt) -> ReceiptDBGatewayI:
     receipt_db_gateway_mock = Mock()
-    receipt_db_gateway_mock.fetch_many = AsyncMock(return_value=[receipt])
+    receipt_db_gateway_mock.select_many = AsyncMock(return_value=[receipt])
     return receipt_db_gateway_mock
 
 

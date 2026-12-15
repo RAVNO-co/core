@@ -41,8 +41,8 @@ class RegisterUser(Interactor[RegisterUserDTO, RegisterUserResultDTO]):
         external_id = self.external_id_provider.get_current_user_external_id()
 
         async with self.transaction_manager:
-            await self.user_db_gateway.save(user)
-            await self.external_id_db_gateway.save(
+            await self.user_db_gateway.upsert(user)
+            await self.external_id_db_gateway.insert(
                 user.id,
                 external_id,
             )

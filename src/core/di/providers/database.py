@@ -1,5 +1,4 @@
-from collections.abc import AsyncGenerator, AsyncIterator
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator
 
 from dishka import Provider, Scope, provide
 from sqlspec import SQLSpec
@@ -8,36 +7,53 @@ from sqlspec.adapters.psycopg import (
     PsycopgAsyncDriver,
 )
 
+from core.adapters.database.user_gateway import UserDBGateway, load_users_sql
+from core.application.common.database import UserDBGatewayI
 from core.settings import DatabaseSettings
 
 
 class DatabaseProvider(Provider):
-    @provide(scope=Scope.REQUEST)
+    scope = Scope.REQUEST
+
+    user_db_gateway = provide(UserDBGateway, provides=UserDBGatewayI)
+
+    @provide
     @staticmethod
-    @asynccontextmanager
     async def get_driver(
-        app_deps: tuple[SQLSpec, PsycopgAsyncConfig],
-    ) -> AsyncGenerator[PsycopgAsyncDriver]:
-        spec, config = app_deps
+        spec: SQLSpec,
+        config: PsycopgAsyncConfig,
+    ) -> AsyncIterator[PsycopgAsyncDriver]:
         async with spec.provide_session(config) as driver:
-            yield driver
+            # TODO(beavernotacat): https://github.com/RAVNO-co/core/issues/99
+            yield driver  # ruff: ignore[yield-in-context-manager-in-async-generator]
+
+    @provide(scope=Scope.APP)
+    @staticmethod
+    async def get_spec(config: PsycopgAsyncConfig) -> SQLSpec:
+        spec = SQLSpec()
+        spec.add_config(config)
+
+        load_users_sql(spec)
+
+        return spec
 
     @provide(scope=Scope.APP)
     @staticmethod
     async def get_config(
         settings: DatabaseSettings,
-    ) -> AsyncIterator[tuple[SQLSpec, PsycopgAsyncConfig]]:
+    ) -> AsyncIterator[PsycopgAsyncConfig]:
         spec = SQLSpec()
-        config = spec.add_config(
-            PsycopgAsyncConfig(
-                connection_config={
-                    "dsn": str(settings.DSN),
-                },
-                # We are relying on external pgbouncer
-                driver_features={"enable_pooling": False},
-            )
+
+        load_users_sql(spec)
+
+        config = PsycopgAsyncConfig(
+            connection_config={
+                "dsn": str(settings.DSN),
+            },
+            # We are relying on external pgbouncer
+            driver_features={"enable_pooling": False},
         )
         try:
-            yield spec, config
+            yield config
         finally:
             await config.close_pool()

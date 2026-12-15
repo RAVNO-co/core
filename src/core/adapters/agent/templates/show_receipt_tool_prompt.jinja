@@ -8,7 +8,7 @@ All users:
 Receipt items:
 ID \t Name \t Amount \t Unit price
 {% for item in items %}
-{{item.id}}\t{{item.name}}\t{{item.total_amount}}\t{{item.price|round(2)}}
+{{item.id}}\t{{item.name}}\t{{item.total_amount}}\t{{item.price}}
 {% endfor %}
 
 Assignments:

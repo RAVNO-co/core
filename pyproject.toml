@@ -30,6 +30,7 @@ dev = [
     "pytest-randomly>=5.1.0",
     "mimesis>=21.0.0",
     "pytz>=2026.3.post1",  # mimesis timezone dependency
+    "sqlfluff (>=4.6.0,<5.0.0)",
 ]
 
 eval = []

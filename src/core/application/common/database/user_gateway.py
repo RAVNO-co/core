@@ -14,24 +14,24 @@ class MultipleUsersFilters(TypedDict, total=False):
 
 
 class UserDBGatewayI(Protocol):
-    async def fetch(self, **filters: Unpack[UserFilters]) -> User:
+    async def select(self, **filters: Unpack[UserFilters]) -> User:
         """Find user that satisfies all **filters
         Raises:
             UserNotFoundError: user was not found
         """
         ...
 
-    async def fetch_many(
+    async def select_many(
         self, **filters: Unpack[MultipleUsersFilters]
     ) -> tuple[User, ...]: ...
 
-    async def save(self, user: User) -> None:
+    async def upsert(self, user: User) -> None:
         """Persist a user
         updating an existing record when applicable
         """
         ...
 
-    async def bulk_save(self, users: Iterable[User]) -> None:
+    async def bulk_upsert(self, users: Iterable[User]) -> None:
         """Persist multiple users
         updating an existing records when applicable
         """

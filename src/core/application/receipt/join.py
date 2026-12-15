@@ -26,8 +26,8 @@ class JoinReceipt(Interactor[JoinReceiptDTO, None]):
 
     async def __call__(self, context: JoinReceiptDTO) -> None:
         user_id = self.user_id_provider.get_current_user_id()
-        receipt = await self.receipt_db_gateway.fetch(id=context.receipt_id)
+        receipt = await self.receipt_db_gateway.select(id=context.receipt_id)
         receipt.append_participant(user_id)
 
         async with self.transaction_manager:
-            await self.receipt_db_gateway.save(receipt)
+            await self.receipt_db_gateway.upsert(receipt)

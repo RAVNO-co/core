@@ -4,7 +4,7 @@ from core.domain.value_objects import ExternalID, UserID
 
 
 class ExternalIDDBGatewayI(Protocol):
-    async def fetch_user_id(
+    async def select_user_id(
         self,
         external_id: ExternalID,
     ) -> UserID:
@@ -14,7 +14,7 @@ class ExternalIDDBGatewayI(Protocol):
         """
         ...
 
-    async def save(
+    async def insert(
         self,
         user_id: UserID,
         external_id: ExternalID,

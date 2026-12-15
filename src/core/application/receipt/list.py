@@ -30,7 +30,7 @@ class ListReceipt(Interactor[ListReceiptDTO, ListReceiptResultDTO]):
 
     async def __call__(self, context: ListReceiptDTO) -> ListReceiptResultDTO:
         participant_id = self.user_id_provider.get_current_user_id()
-        receipts = await self.receipt_db_gateway.fetch_many(
+        receipts = await self.receipt_db_gateway.select_many(
             context.limit, context.cursor, participant_ids=[participant_id]
         )
 
