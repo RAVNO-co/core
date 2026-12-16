@@ -2,9 +2,10 @@ from datetime import UTC, datetime
 from typing import Any
 
 import click
+import langfuse
+from dotenv import load_dotenv
 
 from metrics.dataset_generation.generator import TestGenerator
-from metrics.dataset_generation.langfuse_init import langfuse_init
 from metrics.dataset_generation.texts import (
     MOODS,
     VARIANT_MEALS,
@@ -24,7 +25,9 @@ def generate_dataset_cmd(number_of_tests: int, dataset_name: str) -> None:
         variant_meals=VARIANT_MEALS,
         variant_names=VARIANT_NAMES,
     )
-    langfuse_client = langfuse_init()
+
+    load_dotenv("src/metrics/dataset_generation/.env")
+    langfuse_client = langfuse.get_client()
     langfuse_client.create_dataset(name=dataset_name)
 
     for _ in range(number_of_tests):
