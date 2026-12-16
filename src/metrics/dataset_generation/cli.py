@@ -1,9 +1,9 @@
 from datetime import UTC, datetime
 from typing import Any
 
-import click
-import langfuse
+import rich_click as click
 from dotenv import load_dotenv
+from langfuse import get_client as get_langfuse_client
 
 from metrics.dataset_generation.generator import TestGenerator
 from metrics.dataset_generation.texts import (
@@ -12,23 +12,34 @@ from metrics.dataset_generation.texts import (
     VARIANT_NAMES,
 )
 
+load_dotenv()
+
 
 @click.command()
 @click.option(
-    "-n", "--number_of_tests", help="number of tests created", type=int
+    "-n",
+    "--number-of-tests",
+    "number_of_tests",
+    help="number of tests created",
+    type=int,
+    required=True,
 )
 @click.option(
-    "--name", "dataset_name", help="name of dataset to be created", type=str
+    "-d",
+    "--dataset-name",
+    "dataset_name",
+    help="name of dataset to be created",
+    type=str,
+    required=True,
 )
 def generate_dataset_cmd(number_of_tests: int, dataset_name: str) -> None:
+    langfuse = get_langfuse_client()
     generator = TestGenerator(
         variant_meals=VARIANT_MEALS,
         variant_names=VARIANT_NAMES,
     )
 
-    load_dotenv("src/metrics/dataset_generation/.env")
-    langfuse_client = langfuse.get_client()
-    langfuse_client.create_dataset(name=dataset_name)
+    langfuse.create_dataset(name=dataset_name)
 
     for _ in range(number_of_tests):
         input_dto = generator.generate_test_input()
@@ -43,7 +54,7 @@ def generate_dataset_cmd(number_of_tests: int, dataset_name: str) -> None:
             test_meta = {}
             test_meta["created"] = datetime.now(UTC)
 
-            langfuse_client.create_dataset_item(
+            langfuse.create_dataset_item(
                 dataset_name=dataset_name,
                 input=test_input,
                 expected_output=test_output,

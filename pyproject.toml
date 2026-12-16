@@ -44,7 +44,7 @@ packages = [
       { include = "metrics", from = "src" },
   ]
 
-[tool.poetry.scripts]
+[project.scripts]
 create-dataset = "metrics.dataset_generation.cli:generate_dataset_cmd"
 
 [tool.pytest.ini_options]
