@@ -1,4 +1,4 @@
-VARIANT_TARGET_MEALS = [
+VARIANT_MEALS = [
     "Борщ",
     "Солянка",
     "Куриный суп",
@@ -100,7 +100,7 @@ VARIANT_TARGET_MEALS = [
     "Пельмени",
     "Вареники с картофелем",
 ]
-VARIANT_TARGET_NAMES = [
+VARIANT_NAMES = [
     "Александр",
     "Алексей",
     "Андрей",

@@ -48,11 +48,11 @@ class TestInputDTO:
 class TestGenerator:
     def __init__(
         self,
-        variant_target_meals: list[str],
-        variant_target_names: list[str],
+        variant_meals: list[str],
+        variant_names: list[str],
     ) -> None:
-        self.variant_target_meals = variant_target_meals
-        self.variant_target_names = variant_target_names
+        self.variant_meals = variant_meals
+        self.variant_names = variant_names
 
     def generate_test_input(self) -> TestInputDTO:
         menu = self._create_menu()
@@ -69,7 +69,7 @@ class TestGenerator:
         return GoodsFixtureList(
             items=[
                 GoodsFixture(name=meal, price=random.randint(100, 1000))
-                for meal in self.variant_target_meals
+                for meal in self.variant_meals
             ]
         )
 
@@ -77,7 +77,7 @@ class TestGenerator:
         return [
             UserNickname(username)
             for username in random.sample(
-                self.variant_target_names, k=users_count
+                self.variant_names, k=users_count
             )
         ]
 
