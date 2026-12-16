@@ -12,7 +12,6 @@ from core.domain.value_objects import (
     SettlementItem,
     UserNickname,
 )
-from metrics.dataset_generation.texts import PROMPT_TEMPLATE
 
 PaymentNameTable = NewType(
     "PaymentNameTable", dict[UserNickname | None, Settlement]
@@ -51,11 +50,9 @@ class TestGenerator:
         self,
         variant_target_meals: list[str],
         variant_target_names: list[str],
-        prompt_template: str = PROMPT_TEMPLATE,
     ) -> None:
         self.variant_target_meals = variant_target_meals
         self.variant_target_names = variant_target_names
-        self.prompt_template = prompt_template
 
     def generate_test_input(self) -> TestInputDTO:
         menu = self._create_menu()

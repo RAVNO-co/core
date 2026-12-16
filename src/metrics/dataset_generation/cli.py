@@ -7,7 +7,6 @@ from metrics.dataset_generation.generator import TestGenerator
 from metrics.dataset_generation.langfuse_init import langfuse_init
 from metrics.dataset_generation.texts import (
     MOODS,
-    PROMPT_TEMPLATE,
     VARIANT_TARGET_MEALS,
     VARIANT_TARGET_NAMES,
 )
@@ -24,7 +23,6 @@ def generate_dataset_cmd(number_of_tests: int, dataset_name: str) -> None:
     generator = TestGenerator(
         variant_target_meals=VARIANT_TARGET_MEALS,
         variant_target_names=VARIANT_TARGET_NAMES,
-        prompt_template=PROMPT_TEMPLATE,
     )
     langfuse_client = langfuse_init()
     langfuse_client.create_dataset(name=dataset_name)
