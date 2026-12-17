@@ -3,12 +3,16 @@ from pathlib import Path
 from typing import Literal
 from uuid import uuid7
 
+from core.domain.models.user import RealUser
+from core.domain.value_objects import (
+    ReceiptID,
+)
 from messages.domain.exceptions import (
     UnknownContentTypeError,
     UnsupportedContentTypeError,
 )
-from messages.domain.models import Attachment
-from messages.domain.value_objects import FilePath
+from messages.domain.models import AgentMessage, Attachment, UserMessage
+from messages.domain.value_objects import FilePath, MessageID, MessageText
 
 
 class CreateAttachment:
@@ -29,4 +33,35 @@ class CreateAttachment:
 
         return Attachment(
             file_path=new_file_path, attachment_type=attachment_type
+        )
+
+
+class CreateAgentMessage:
+    def __call__(
+        self,
+        text: MessageText,
+        receipt_id: ReceiptID,
+    ) -> AgentMessage:
+        return AgentMessage(
+            id=MessageID(uuid7()),
+            text=text,
+            receipt_id=receipt_id,
+            # receipt_diff
+        )
+
+
+class CreateUserMessage:
+    def __call__(
+        self,
+        text: MessageText,
+        attachments: list[Attachment],
+        author: RealUser,
+        receipt_id: ReceiptID,
+    ) -> UserMessage:
+        return UserMessage(
+            id=MessageID(uuid7()),
+            text=text,
+            attachments=attachments,
+            author_id=author.id,
+            receipt_id=receipt_id,
         )
