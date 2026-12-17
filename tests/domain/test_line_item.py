@@ -77,7 +77,7 @@ def test_assignment_adding_to_existing_user(
     add_method: str,
     assignments: str,
 ) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(getattr(line_item, assignments)))
     assignment = assignment_data_factory(
         max_amount=Amount(line_item.free_amount),
@@ -107,7 +107,7 @@ def test_full_assignment_removing(
     remove_method: str,
     assignments: str,
 ) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(getattr(line_item, assignments)))
     amount = getattr(line_item, assignments)[user_id]
 
@@ -129,7 +129,7 @@ def test_partial_assignment_removing(
     remove_method: str,
     assignments: str,
 ) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(getattr(line_item, assignments)))
     assignment = assignment_data_factory(
         max_amount=getattr(line_item, assignments)[user_id],
@@ -208,7 +208,7 @@ def test_negative_assignment_check(
     remove_method: str,
     assignments: str,
 ) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(getattr(line_item, assignments)))
     amount = getattr(line_item, assignments)[user_id] + 1
 
@@ -228,7 +228,7 @@ def test_assignment_user_removing(
     remove_method: str,
     assignments: str,
 ) -> None:
-    line_item = line_item_factory(min_collection_lenght=1)
+    line_item = line_item_factory(min_collection_length=1)
     user_id = next(iter(getattr(line_item, assignments)))
 
     getattr(line_item, remove_method)(user_id)
