@@ -30,6 +30,7 @@ from messages.domain.services import (
     CreateAttachment,
     CreateUserMessage,
 )
+from messages.domain.value_objects import AttachmentType, FilePath
 from tests.domain.asserts import assert_matched_settlements_and_assignes
 from tests.domain.setups import fulfill_receipt
 from tests.mocks import (
@@ -91,37 +92,64 @@ def test_receipt_creation(
     assert not receipt.items
 
 
-@pytest.mark.parametrize(
-    ("file_path", "attachment_type"),
-    [
-        pytest.param("autovaz.jpg", "photo", id="photo"),
-        pytest.param("tuz-tuz.mp3", "audio", id="audio"),
-    ],
-)
 def test_attachment_creation(
     create_attachment: CreateAttachment,
     attachment_data: AttachmentData,
-    file_path: str,
-    attachment_type: Literal["photo", "audio"]
 ) -> None:
     attachment = create_attachment(attachment_data["file_path"])
-    parametrized_attachment = create_attachment(file_path)
-
 
     assert (
         Path(attachment.file_path).suffix
         == Path(attachment_data["file_path"]).suffix
     )
     assert attachment.file_path.count(".") == 1
-    assert UUID(
-        hex=attachment.file_path.split(".")[0]
-    )
-    with pytest.raises(UnsupportedContentTypeError):
-        create_attachment(file_path=File().file_name(file_type=FileType.TEXT))
-    with pytest.raises(UnknownContentTypeError):
-        create_attachment(file_path=f"{Text().color()}.{Text().color()}")
+    assert UUID(hex=attachment.file_path.split(".")[0])
 
-    assert parametrized_attachment.attachment_type == attachment_type
+
+def test_attachment_various_mimetypes(
+    create_attachment: CreateAttachment,
+) -> None:
+    def test_unsupported_content() -> None:
+        create_attachment(
+            source_file_path=FilePath(
+                File().file_name(file_type=FileType.TEXT)
+            )
+        )
+
+    def test_unknown_content() -> None:
+        create_attachment(
+            source_file_path=FilePath(f"{Text().color()}.{Text().color()}")
+        )
+
+    with pytest.raises(UnsupportedContentTypeError):
+        test_unsupported_content()
+    with pytest.raises(UnknownContentTypeError):
+        test_unknown_content()
+
+
+@pytest.mark.parametrize(
+    ("file_path", "attachment_type"),
+    [
+        pytest.param(
+            FilePath(File().file_name(file_type=FileType.IMAGE)),
+            AttachmentType.Photo,
+            id="photo",
+        ),
+        pytest.param(
+            FilePath(File().file_name(file_type=FileType.AUDIO)),
+            AttachmentType.Audio,
+            id="audio",
+        ),
+    ],
+)
+def test_attachment_detection_type(
+    create_attachment: CreateAttachment,
+    file_path: FilePath,
+    attachment_type: AttachmentType,
+) -> None:
+    attachment = create_attachment(file_path)
+
+    assert attachment.attachment_type == attachment_type
 
 
 def test_agent_message_creation(
@@ -141,7 +169,7 @@ def test_user_message_creation(
     real_user_factory: RealUserFactory,
     user_message_data: UserMessageData,
 ) -> None:
-    author = real_user_factory(id=user_message_data["author_id"])
+    author = real_user_factory(id=user_message_data["author_id"])  # type:ignore[typeddict-item]
 
     user_message = create_user_message(
         text=user_message_data["text"],

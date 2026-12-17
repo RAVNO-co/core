@@ -1,6 +1,5 @@
 import mimetypes
 from pathlib import Path
-from typing import Literal
 from uuid import uuid7
 
 from core.domain.models.user import RealUser
@@ -11,28 +10,35 @@ from messages.domain.exceptions import (
     UnknownContentTypeError,
     UnsupportedContentTypeError,
 )
-from messages.domain.models import AgentMessage, Attachment, UserMessage
-from messages.domain.value_objects import FilePath, MessageID, MessageText
+from messages.domain.models import AgentMessage, UserMessage
+from messages.domain.value_objects import (
+    Attachment,
+    AttachmentType,
+    FilePath,
+    MessageID,
+    MessageText,
+)
 
 
 class CreateAttachment:
-    def __call__(self, file_path: FilePath) -> Attachment:
-        suffix = Path(file_path).suffix
-        new_file_path = uuid7().hex + suffix
-        content_type, _ = mimetypes.guess_file_type(new_file_path)
+    def __call__(self, source_file_path: FilePath) -> Attachment:
+        suffix = Path(source_file_path).suffix
+        attachment_file_path = uuid7().hex + suffix
+        content_type, _ = mimetypes.guess_file_type(attachment_file_path)
         if content_type is None:
-            raise UnknownContentTypeError(file_path=file_path)
-        attachment_type: Literal["audio", "photo"] | None = None
+            raise UnknownContentTypeError(file_path=source_file_path)
+        attachment_type: AttachmentType | None = None
         match content_type.split("/")[0]:
             case "image":
-                attachment_type = "photo"
+                attachment_type = AttachmentType.Photo
             case "audio":
-                attachment_type = "audio"
+                attachment_type = AttachmentType.Audio
             case _:
-                raise UnsupportedContentTypeError(file_path=file_path)
+                raise UnsupportedContentTypeError(file_path=source_file_path)
 
         return Attachment(
-            file_path=new_file_path, attachment_type=attachment_type
+            file_path=FilePath(attachment_file_path),
+            attachment_type=attachment_type,
         )
 
 

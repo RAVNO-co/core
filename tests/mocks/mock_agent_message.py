@@ -77,7 +77,7 @@ def map_mock_agent_message(data: AgentMessageData) -> AgentMessage:
 def agent_message_factory(
     agent_message_data_factory: AgentMessageDataFactory,
 ) -> AgentMessageFactory:
-    def factory(**fields: Unpack[AgentMessageData]) -> AgentMessageData:
+    def factory(**fields: Unpack[AgentMessageData]) -> AgentMessage:
         data = agent_message_data_factory(**fields)
         return map_mock_agent_message(data)
 

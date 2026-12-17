@@ -6,9 +6,9 @@ from mimesis.types import CallableSchema
 
 from core.domain.models import RealUser
 from core.domain.value_objects import ReceiptID, UserID
-from messages.domain.models import Attachment, UserMessage
+from messages.domain.models import UserMessage
 from messages.domain.services import CreateUserMessage
-from messages.domain.value_objects import MessageID, MessageText
+from messages.domain.value_objects import Attachment, MessageID, MessageText
 
 from .mock_attachment import AttachmentData, attachment_schema_factory
 from .mock_user import RealUserFactory
@@ -25,7 +25,6 @@ class UserMessageData(TypedDict, total=False):
 class UserMessageDataFactory(Protocol):
     def __call__(
         self,
-        min_attachment_collection_length: int = 0,
         **fields: Unpack[UserMessageData],
     ) -> UserMessageData: ...
 
@@ -33,7 +32,6 @@ class UserMessageDataFactory(Protocol):
 class UserMessageFactory(Protocol):
     def __call__(
         self,
-        min_attachment_collection_length: int = 0,
         **fields: Unpack[UserMessageData],
     ) -> UserMessage: ...
 
@@ -109,9 +107,9 @@ def user_message_factory(
     user_message_data_factory: UserMessageDataFactory,
     real_user_factory: RealUserFactory,
 ) -> UserMessageFactory:
-    def factory(**fields: Unpack[UserMessageData]) -> UserMessageData:
+    def factory(**fields: Unpack[UserMessageData]) -> UserMessage:
         data = user_message_data_factory(**fields)
-        data["author"] = real_user_factory(id=data["author_id"])
+        data["author"] = real_user_factory(id=data["author_id"])  # type:ignore[typeddict-item]
         return map_mock_user_message(data)
 
     return factory

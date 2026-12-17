@@ -22,4 +22,4 @@ class AgentMessage:
     id: MessageID
     text: MessageText
     receipt_id: ReceiptID
-    # receipt_diff
+    # TODO(@matv864): Add receipt diffs - https://github.com/RAVNO-co/core/issues/91
