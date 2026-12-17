@@ -203,6 +203,7 @@ VARIANT_NAMES = (
     "Тихон",
 )
 MOODS = (
-    "Placeholder1",
-    "Placeholder2",
+    "Average",
+    "Drunk",
+    "Laconic"
 )

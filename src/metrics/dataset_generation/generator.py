@@ -48,8 +48,8 @@ class TestInputDTO:
 class TestGenerator:
     def __init__(
         self,
-        variant_meals: list[str],
-        variant_names: list[str],
+        variant_meals: tuple[str, ...],
+        variant_names: tuple[str, ...],
     ) -> None:
         self.variant_meals = variant_meals
         self.variant_names = variant_names
