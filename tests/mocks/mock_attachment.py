@@ -1,18 +1,17 @@
-import random
 from typing import Any, Protocol, TypedDict, Unpack
 
 import pytest
 from mimesis import Field, Schema
+from mimesis.enums import FileType
 from mimesis.types import CallableSchema
 
 from messages.domain.models import Attachment
 from messages.domain.services import CreateAttachment
-from messages.domain.value_objects import AttachmentType, FilePath
+from messages.domain.value_objects import FilePath
 
 
 class AttachmentData(TypedDict, total=False):
     file_path: FilePath
-    attachment_type: AttachmentType
 
 
 class AttachmentDataFactory(Protocol):
@@ -27,10 +26,7 @@ def attachment_schema_factory(field: Field) -> CallableSchema:
 
     def schema() -> dict[str, Any]:
         return {
-            "file_path": FilePath(
-                f"{field('uuid_object')}{field('file.extension')}"
-            ),
-            "attachment_type": random.choice(["photo", "audio"]),
+            "file_path": FilePath(field("file_name", file_type=FileType.IMAGE))
         }
 
     return schema
@@ -64,7 +60,7 @@ def attachment_factory(
 ) -> AttachmentFactory:
     def factory(**fields: Unpack[Attachment]) -> Attachment:
         data = attachment_data_factory(**fields)
-        return create_attachment(data["file_path"], data["attachment_type"])
+        return create_attachment(data["file_path"])
 
     return factory
 

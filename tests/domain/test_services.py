@@ -1,6 +1,10 @@
+from pathlib import Path
 from typing import Literal
+from uuid import UUID
 
 import pytest
+from mimesis import File
+from mimesis.enums import FileType
 
 from core.domain.exceptions import (
     AccessDeniedError,
@@ -17,14 +21,20 @@ from core.domain.services import (
     FormPaymentTable,
     FormTransactionInstructions,
 )
+from messages.domain.exceptions import (
+    UnknownContentTypeError,
+    UnsupportedContentTypeError,
+)
 from messages.domain.services import (
     CreateAgentMessage,
+    CreateAttachment,
     CreateUserMessage,
 )
 from tests.domain.asserts import assert_matched_settlements_and_assignes
 from tests.domain.setups import fulfill_receipt
 from tests.mocks import (
     AgentMessageData,
+    AttachmentData,
     LineItemData,
     RealUserFactory,
     ReceiptData,
@@ -79,6 +89,25 @@ def test_receipt_creation(
     assert len(receipt.participant_ids) == 1
     assert receipt.participant_ids.pop() == author.id
     assert not receipt.items
+
+
+def test_attachment_creation(
+    create_attachment: CreateAttachment,
+    attachment_data: AttachmentData,
+) -> None:
+    attachment = create_attachment(attachment_data["file_path"])
+    assert attachment.file_path != attachment_data["file_path"]
+    assert (
+        Path(attachment.file_path).suffix
+        == Path(attachment_data["file_path"]).suffix
+    )
+    assert UUID(
+        hex=attachment.file_path.replace(
+            Path(attachment.file_path).suffix, "", 1
+        )
+    )
+    with pytest.raises((UnknownContentTypeError, UnsupportedContentTypeError)):
+        create_attachment(file_path=File().file_name(file_type=FileType.TEXT))
 
 
 def test_agent_message_creation(
