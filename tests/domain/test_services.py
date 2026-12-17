@@ -3,7 +3,7 @@ from typing import Literal
 from uuid import UUID
 
 import pytest
-from mimesis import File
+from mimesis import File, Text
 from mimesis.enums import FileType
 
 from core.domain.exceptions import (
@@ -91,23 +91,37 @@ def test_receipt_creation(
     assert not receipt.items
 
 
+@pytest.mark.parametrize(
+    ("file_path", "attachment_type"),
+    [
+        pytest.param("autovaz.jpg", "photo", id="photo"),
+        pytest.param("tuz-tuz.mp3", "audio", id="audio"),
+    ],
+)
 def test_attachment_creation(
     create_attachment: CreateAttachment,
     attachment_data: AttachmentData,
+    file_path: str,
+    attachment_type: Literal["photo", "audio"]
 ) -> None:
     attachment = create_attachment(attachment_data["file_path"])
-    assert attachment.file_path != attachment_data["file_path"]
+    parametrized_attachment = create_attachment(file_path)
+
+
     assert (
         Path(attachment.file_path).suffix
         == Path(attachment_data["file_path"]).suffix
     )
+    assert attachment.file_path.count(".") == 1
     assert UUID(
-        hex=attachment.file_path.replace(
-            Path(attachment.file_path).suffix, "", 1
-        )
+        hex=attachment.file_path.split(".")[0]
     )
-    with pytest.raises((UnknownContentTypeError, UnsupportedContentTypeError)):
+    with pytest.raises(UnsupportedContentTypeError):
         create_attachment(file_path=File().file_name(file_type=FileType.TEXT))
+    with pytest.raises(UnknownContentTypeError):
+        create_attachment(file_path=f"{Text().color()}.{Text().color()}")
+
+    assert parametrized_attachment.attachment_type == attachment_type
 
 
 def test_agent_message_creation(
@@ -118,7 +132,8 @@ def test_agent_message_creation(
         text=agent_message_data["text"],
         receipt_id=agent_message_data["receipt_id"],
     )
-    assert agent_message
+    assert agent_message.text == agent_message_data["text"]
+    assert agent_message.receipt_id == agent_message_data["receipt_id"]
 
 
 def test_user_message_creation(
@@ -134,7 +149,10 @@ def test_user_message_creation(
         author=author,
         receipt_id=user_message_data["receipt_id"],
     )
+    assert user_message.text == user_message_data["text"]
+    assert user_message.attachments == user_message_data["attachments"]
     assert user_message.author_id == author.id
+    assert user_message.receipt_id == user_message_data["receipt_id"]
 
 
 @pytest.mark.parametrize(
