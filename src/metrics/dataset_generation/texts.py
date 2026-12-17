@@ -1,4 +1,4 @@
-VARIANT_MEALS = [
+VARIANT_MEALS = (
     "Борщ",
     "Солянка",
     "Куриный суп",
@@ -99,8 +99,8 @@ VARIANT_MEALS = [
     "Тефтели в соусе",
     "Пельмени",
     "Вареники с картофелем",
-]
-VARIANT_NAMES = [
+)
+VARIANT_NAMES = (
     "Александр",
     "Алексей",
     "Андрей",
@@ -201,5 +201,8 @@ VARIANT_NAMES = [
     "Мирон",
     "Прохор",
     "Тихон",
-]
-MOODS = ["Placeholder1", "Placeholder2"]
+)
+MOODS = (
+    "Placeholder1",
+    "Placeholder2",
+)
