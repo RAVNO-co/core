@@ -52,7 +52,7 @@ class CreateAgentMessage:
             id=MessageID(uuid7()),
             text=text,
             receipt_id=receipt_id,
-            # receipt_diff
+            # TODO(@matv864): Add receipt diffs - https://github.com/RAVNO-co/core/issues/91
         )
 
 
