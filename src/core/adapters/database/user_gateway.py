@@ -23,18 +23,18 @@ class UserDBGateway(UserDBGatewayI):
         self.spec = spec
         self.driver = driver
 
-    async def fetch(self, **filters: Unpack[UserFilters]) -> User:
-        query = self.spec.get_sql("fetch_user")
+    async def select(self, **filters: Unpack[UserFilters]) -> User:
+        query = self.spec.get_sql("select_user")
         if "id" in filters:
             query = query.where_eq("id", filters["id"])
 
         answer = await self.driver.select_one(query)
         return _map_user(answer)
 
-    async def fetch_many(
+    async def select_many(
         self, **filters: Unpack[MultipleUsersFilters]
     ) -> tuple[User, ...]:
-        query = self.spec.get_sql("fetch_user")
+        query = self.spec.get_sql("select_user")
 
         if "ids" in filters:
             query = query.where_in("id", filters["ids"])
@@ -42,13 +42,13 @@ class UserDBGateway(UserDBGatewayI):
         answer = await self.driver.select(query)
         return tuple(_map_user(row) for row in answer)
 
-    async def save(self, user: User) -> None:
-        query = self.spec.get_sql("save_user")
+    async def upsert(self, user: User) -> None:
+        query = self.spec.get_sql("upsert_user")
 
         await self.driver.execute(query, id=user.id, nickname=user.nickname)
 
-    async def bulk_save(self, users: Iterable[User]) -> None:
-        query = self.spec.get_sql("save_user")
+    async def bulk_upsert(self, users: Iterable[User]) -> None:
+        query = self.spec.get_sql("upsert_user")
         await self.driver.execute_many(
             query,
             tuple(

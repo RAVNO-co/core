@@ -49,7 +49,7 @@ CREATE TABLE line_items (
 CREATE TYPE assignment_kind AS ENUM ('consumer', 'payer');
 
 CREATE TABLE assignments (
-    line_item_id UUID REFERENCES line_items(id),
+    line_item_id UUID REFERENCES line_items(id) ON DELETE CASCADE,
     user_id UUID REFERENCES users(id),
     kind assignment_kind,
     amount DECIMAL(10, 4) NOT NULL CHECK (amount > 0),

@@ -7,8 +7,12 @@ from sqlspec.adapters.psycopg import (
     PsycopgAsyncDriver,
 )
 
+from core.adapters.database.transaction_manager import TransactionManager
 from core.adapters.database.user_gateway import UserDBGateway, load_users_sql
-from core.application.common.database import UserDBGatewayI
+from core.application.common.database import (
+    TransactionManagerI,
+    UserDBGatewayI,
+)
 from core.settings import DatabaseSettings
 
 
@@ -16,6 +20,9 @@ class DatabaseProvider(Provider):
     scope = Scope.REQUEST
 
     user_db_gateway = provide(UserDBGateway, provides=UserDBGatewayI)
+    transaction_manager = provide(
+        TransactionManager, provides=TransactionManagerI
+    )
 
     @provide
     @staticmethod

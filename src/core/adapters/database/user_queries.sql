@@ -1,4 +1,4 @@
--- name: fetch_user
+-- name: select_user
 SELECT
     users.id,
     users.nickname,
@@ -8,6 +8,7 @@ SELECT
         WHERE users.id = external_ids.user_id
     ) AS is_real
 FROM users;
+
 
 -- name: upsert_user
 -- param: id uuid

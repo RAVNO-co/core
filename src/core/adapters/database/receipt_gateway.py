@@ -1,27 +1,30 @@
-from typing import Any, Unpack
+from collections.abc import Sequence
+from typing import Unpack
 
-from sqlspec import SQL
+from sqlspec import SQLSpec
 from sqlspec.adapters.psycopg import PsycopgAsyncDriver
 
-from core.application.common.database import UserDBGatewayI, UserFilters
-from core.domain.models import User
+from core.application.common.database import (
+    ReceiptDBGatewayI,
+    ReceiptFilters,
+)
+from core.application.common.database.receipt_gateway import ManyReceiptFilters
+from core.domain.models import Receipt
+from core.domain.value_objects import ReceiptID
 
 
-class ReceiptDBGateway(UserDBGatewayI):
-    def __init__(self, driver: PsycopgAsyncDriver) -> None:
+class ReceiptDBGateway(ReceiptDBGatewayI):
+    def __init__(self, spec: SQLSpec, driver: PsycopgAsyncDriver) -> None:
+        self.spec = spec
         self.driver = driver
 
-    async def fetch(self, **filters: Unpack[UserFilters]) -> User:
-        query = SQL("""
-            SELECT id, nickname, ANY(external_id) as is_real
-            FROM users
-            LEFT JOIN external_ids ON external_ids.user_id=id
-            """)
+    async def select(self, **filters: Unpack[ReceiptFilters]) -> Receipt: ...
 
-        if "id" in filters:
-            query = query.where_eq("id", filter["id"])
+    async def select_many(
+        self,
+        limit: int,
+        cursor: ReceiptID | None = None,
+        **filters: Unpack[ManyReceiptFilters],
+    ) -> Sequence[Receipt]: ...
 
-        return _map_to_user(await self.driver.select_one(query))
-
-
-def _map_to_user(row: dict[str, Any]) -> User: ...
+    async def upsert(self, receipt: Receipt) -> None: ...

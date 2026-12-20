@@ -26,5 +26,5 @@ class ExternalIDDBGateway(ExternalIDDBGatewayI):
             .where_eq("id", external_id.id)
             .where_eq("provider", external_id.provider)
         )
-        answer = await self.driver.select_one(query)
-        return UserID(answer["user_id"])
+        user_id = await self.driver.select_value(query)
+        return UserID(user_id)
