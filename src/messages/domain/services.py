@@ -27,12 +27,11 @@ class CreateAttachment:
         content_type, _ = mimetypes.guess_file_type(attachment_file_path)
         if content_type is None:
             raise UnknownContentTypeError(file_path=source_file_path)
-        attachment_type: AttachmentType | None = None
         match content_type.split("/")[0]:
             case "image":
-                attachment_type = AttachmentType.Photo
+                attachment_type = AttachmentType.PHOTO
             case "audio":
-                attachment_type = AttachmentType.Audio
+                attachment_type = AttachmentType.AUDIO
             case _:
                 raise UnsupportedContentTypeError(file_path=source_file_path)
 

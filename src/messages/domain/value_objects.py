@@ -11,8 +11,8 @@ FilePath = NewType("FilePath", str)
 
 
 class AttachmentType(StrEnum):
-    Photo = "photo"
-    Audio = "audio"
+    PHOTO = "photo"
+    AUDIO = "audio"
 
 
 @dataclass(slots=True, frozen=True)

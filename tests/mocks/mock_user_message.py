@@ -4,21 +4,19 @@ import pytest
 from mimesis import Field, Schema
 from mimesis.types import CallableSchema
 
-from core.domain.models import RealUser
 from core.domain.value_objects import ReceiptID, UserID
 from messages.domain.models import UserMessage
 from messages.domain.services import CreateUserMessage
 from messages.domain.value_objects import Attachment, MessageID, MessageText
 
 from .mock_attachment import AttachmentData, attachment_schema_factory
-from .mock_user import RealUserFactory
 
 
 class UserMessageData(TypedDict, total=False):
     id: MessageID
     text: MessageText
     attachments: list[Attachment]
-    author: RealUser
+    author_id: UserID
     receipt_id: ReceiptID
 
 
@@ -94,10 +92,11 @@ create_user_message = CreateUserMessage()
 
 
 def map_mock_user_message(data: UserMessageData) -> UserMessage:
-    return create_user_message(
+    return UserMessage(
+        id=data["id"],
         text=data["text"],
         attachments=data["attachments"],
-        author=data["author"],
+        author_id=data["author_id"],
         receipt_id=data["receipt_id"],
     )
 
@@ -105,11 +104,9 @@ def map_mock_user_message(data: UserMessageData) -> UserMessage:
 @pytest.fixture
 def user_message_factory(
     user_message_data_factory: UserMessageDataFactory,
-    real_user_factory: RealUserFactory,
 ) -> UserMessageFactory:
     def factory(**fields: Unpack[UserMessageData]) -> UserMessage:
         data = user_message_data_factory(**fields)
-        data["author"] = real_user_factory(id=data["author_id"])  # type:ignore[typeddict-item]
         return map_mock_user_message(data)
 
     return factory

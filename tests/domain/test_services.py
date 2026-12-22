@@ -97,34 +97,28 @@ def test_attachment_creation(
     attachment_data: AttachmentData,
 ) -> None:
     attachment = create_attachment(attachment_data["file_path"])
+    generated_name, generated_suffix = attachment.file_path.rsplit(".", 1)
 
-    assert (
-        Path(attachment.file_path).suffix
-        == Path(attachment_data["file_path"]).suffix
-    )
-    assert attachment.file_path.count(".") == 1
-    assert UUID(hex=attachment.file_path.split(".")[0])
+    assert Path(attachment_data["file_path"]).suffix == f".{generated_suffix}"
+    UUID(hex=generated_name)
 
 
-def test_attachment_various_mimetypes(
+def test_attachment_with_unsupported_content(
     create_attachment: CreateAttachment,
 ) -> None:
-    def test_unsupported_content() -> None:
-        create_attachment(
-            source_file_path=FilePath(
-                File().file_name(file_type=FileType.TEXT)
-            )
-        )
-
-    def test_unknown_content() -> None:
-        create_attachment(
-            source_file_path=FilePath(f"{Text().color()}.{Text().color()}")
-        )
+    path = FilePath(File().file_name(file_type=FileType.TEXT))
 
     with pytest.raises(UnsupportedContentTypeError):
-        test_unsupported_content()
+        create_attachment(path)
+
+
+def test_attachment_with_unknown_content(
+    create_attachment: CreateAttachment,
+) -> None:
+    path = FilePath(f"{Text().color()}.{Text().color()}")
+
     with pytest.raises(UnknownContentTypeError):
-        test_unknown_content()
+        create_attachment(path)
 
 
 @pytest.mark.parametrize(
@@ -132,12 +126,12 @@ def test_attachment_various_mimetypes(
     [
         pytest.param(
             FilePath(File().file_name(file_type=FileType.IMAGE)),
-            AttachmentType.Photo,
+            AttachmentType.PHOTO,
             id="photo",
         ),
         pytest.param(
             FilePath(File().file_name(file_type=FileType.AUDIO)),
-            AttachmentType.Audio,
+            AttachmentType.AUDIO,
             id="audio",
         ),
     ],
@@ -169,7 +163,7 @@ def test_user_message_creation(
     real_user_factory: RealUserFactory,
     user_message_data: UserMessageData,
 ) -> None:
-    author = real_user_factory(id=user_message_data["author_id"])  # type:ignore[typeddict-item]
+    author = real_user_factory(id=user_message_data["author_id"])
 
     user_message = create_user_message(
         text=user_message_data["text"],

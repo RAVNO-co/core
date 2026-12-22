@@ -20,4 +20,4 @@ wheels/
 
 # Developer specific settings
 pyrightconfig.json
-.vscode/ 
+.vscode/

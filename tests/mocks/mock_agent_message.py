@@ -67,7 +67,8 @@ create_agent_message = CreateAgentMessage()
 
 
 def map_mock_agent_message(data: AgentMessageData) -> AgentMessage:
-    return create_agent_message(
+    return AgentMessage(
+        id=data["id"],
         text=data["text"],
         receipt_id=data["receipt_id"],
     )

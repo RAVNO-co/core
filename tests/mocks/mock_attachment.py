@@ -1,4 +1,3 @@
-import random
 from typing import Any, Protocol, TypedDict, Unpack
 
 import pytest
@@ -12,7 +11,7 @@ from messages.domain.value_objects import Attachment, AttachmentType, FilePath
 
 class AttachmentData(TypedDict, total=False):
     file_path: FilePath
-    attachment_type: AttachmentType | None
+    attachment_type: AttachmentType
 
 
 class AttachmentDataFactory(Protocol):
@@ -26,11 +25,12 @@ class AttachmentFactory(Protocol):
 def attachment_schema_factory(field: Field) -> CallableSchema:
 
     def schema() -> dict[str, Any]:
-        file_type, attachment_type = random.choice(
-            [
-                (FileType.IMAGE, AttachmentType.Photo),
-                (FileType.AUDIO, AttachmentType.Audio),
-            ]
+        file_type, attachment_type = field(
+            "choice",
+            items=[
+                (FileType.IMAGE, AttachmentType.PHOTO),
+                (FileType.AUDIO, AttachmentType.AUDIO),
+            ],
         )
         return {
             "file_path": FilePath(field("file_name", file_type=file_type)),
@@ -68,7 +68,10 @@ def attachment_factory(
 ) -> AttachmentFactory:
     def factory(**fields: Unpack[AttachmentData]) -> Attachment:
         data = attachment_data_factory(**fields)
-        return create_attachment(data["file_path"])
+        return Attachment(
+            file_path=data["file_path"],
+            attachment_type=data["attachment_type"],
+        )
 
     return factory
 
