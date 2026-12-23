@@ -76,9 +76,7 @@ class TestGenerator:
     def _create_usernames(self, users_count: int) -> list[UserNickname]:
         return [
             UserNickname(username)
-            for username in random.sample(
-                self.variant_names, k=users_count
-            )
+            for username in random.sample(self.variant_names, k=users_count)
         ]
 
     @staticmethod
@@ -91,7 +89,7 @@ class TestGenerator:
             items = [
                 SettlementItem(
                     name=LineItemName(pos.name),
-                    amount=Amount(Decimal(random.randint(5, 30)) / 10),
+                    amount=Amount(Decimal(random.randint(5, 30)).scaleb(-1)),
                     price=Money(Decimal(pos.price)),
                 )
                 for pos in (random.choice(menu.items) for _ in range(1, 5))
@@ -108,34 +106,36 @@ class TestGenerator:
             user: [] for user in users
         }
 
+        def _portions_per_participant(count: int) -> list[Decimal]:
+            cuts = sorted(random.sample(range(1, 10), count - 1))
+            cut_percentage = [0, *cuts, 10]
+
+            return [
+                Decimal(cut_percentage[i + 1] - cut_percentage[i]).scaleb(-1)
+                for i in range(count)
+            ]
+
         for payer_settlement in payments.values():
             for item in payer_settlement.items:
-                remaining = item.amount
+                whole_amount = item.amount
+                participant_amount = random.randint(1, len(users))
+                portions = _portions_per_participant(participant_amount)
 
                 consumers = random.sample(
                     users,
-                    k=random.randint(1, len(users)),
+                    k=participant_amount,
                 )
 
-                for consumer in consumers[:-1]:
-                    portion = remaining * Amount(random.random())
-                    remaining -= portion
+                for consumer, portion in zip(consumers, portions, strict=True):
+                    consumed_amount = whole_amount * Amount(portion)
 
                     items_by_user[consumer].append(
                         SettlementItem(
                             name=item.name,
-                            amount=portion,
+                            amount=consumed_amount,
                             price=item.price,
                         )
                     )
-
-                items_by_user[consumers[-1]].append(
-                    SettlementItem(
-                        name=item.name,
-                        amount=remaining,
-                        price=item.price,
-                    )
-                )
 
         return ConsumptionNameTable(
             {
