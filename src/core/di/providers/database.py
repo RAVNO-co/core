@@ -7,9 +7,19 @@ from sqlspec.adapters.psycopg import (
     PsycopgAsyncDriver,
 )
 
+from core.adapters.database.external_id_gateway import (
+    ExternalIDDBGateway,
+    load_external_ids_sql,
+)
+from core.adapters.database.receipt_gateway import (
+    ReceiptDBGateway,
+    load_receipts_sql,
+)
 from core.adapters.database.transaction_manager import TransactionManager
 from core.adapters.database.user_gateway import UserDBGateway, load_users_sql
 from core.application.common.database import (
+    ExternalIDDBGatewayI,
+    ReceiptDBGatewayI,
     TransactionManagerI,
     UserDBGatewayI,
 )
@@ -20,6 +30,10 @@ class DatabaseProvider(Provider):
     scope = Scope.REQUEST
 
     user_db_gateway = provide(UserDBGateway, provides=UserDBGatewayI)
+    receipts_db_gateway = provide(ReceiptDBGateway, provides=ReceiptDBGatewayI)
+    external_id_db_gateway = provide(
+        ExternalIDDBGateway, provides=ExternalIDDBGatewayI
+    )
     transaction_manager = provide(
         TransactionManager, provides=TransactionManagerI
     )
@@ -41,6 +55,8 @@ class DatabaseProvider(Provider):
         spec.add_config(config)
 
         load_users_sql(spec)
+        load_external_ids_sql(spec)
+        load_receipts_sql(spec)
 
         return spec
 
@@ -49,13 +65,10 @@ class DatabaseProvider(Provider):
     async def get_config(
         settings: DatabaseSettings,
     ) -> AsyncIterator[PsycopgAsyncConfig]:
-        spec = SQLSpec()
-
-        load_users_sql(spec)
-
         config = PsycopgAsyncConfig(
             connection_config={
                 "dsn": str(settings.DSN),
+                "autocommit": False,
             },
             # We are relying on external pgbouncer
             driver_features={"enable_pooling": False},

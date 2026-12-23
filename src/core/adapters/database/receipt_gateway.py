@@ -1,7 +1,10 @@
 from collections.abc import Sequence
-from typing import Unpack
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, TypedDict, Unpack
 
-from sqlspec import SQLSpec
+from psycopg.types.json import Jsonb
+from sqlspec import SQLSpec, StatementStack
 from sqlspec.adapters.psycopg import PsycopgAsyncDriver
 
 from core.application.common.database import (
@@ -10,7 +13,18 @@ from core.application.common.database import (
 )
 from core.application.common.database.receipt_gateway import ManyReceiptFilters
 from core.domain.models import Receipt
-from core.domain.value_objects import ReceiptID
+from core.domain.value_objects import (
+    AssignmentKind,
+    LineItemID,
+    LineItemName,
+    ReceiptID,
+    UserID,
+)
+
+
+def load_receipts_sql(spec: SQLSpec) -> None:
+    path = Path(__file__).parent / "receipt_queries.sql"
+    spec.load_sql_files(path)
 
 
 class ReceiptDBGateway(ReceiptDBGatewayI):
@@ -18,13 +32,132 @@ class ReceiptDBGateway(ReceiptDBGatewayI):
         self.spec = spec
         self.driver = driver
 
-    async def select(self, **filters: Unpack[ReceiptFilters]) -> Receipt: ...
+    async def select(self, **filters: Unpack[ReceiptFilters]) -> Receipt:
+        query = self.spec.get_sql("select_receipt")
+        if "id" in filters:
+            query = query.where_eq("id", filters["id"])
+
+        answer = await self.driver.select_one(query)
+        return _map_receipt(answer)
 
     async def select_many(
         self,
         limit: int,
         cursor: ReceiptID | None = None,
         **filters: Unpack[ManyReceiptFilters],
-    ) -> Sequence[Receipt]: ...
+    ) -> Sequence[Receipt]:
+        query = self.spec.get_sql("select_receipt")
+        if "participant_ids" in filters:
+            query = query.where_in(
+                "participant_ids", filters["participant_ids"]
+            )
 
-    async def upsert(self, receipt: Receipt) -> None: ...
+        query = query.order_by("id")
+        if cursor is not None:
+            query = query.where_gt("id", cursor)
+        query = query.limit(limit)
+
+        answer = await self.driver.select(query)
+        return tuple(_map_receipt(row) for row in answer)
+
+    async def upsert(self, receipt: Receipt) -> None:
+        stack = (
+            StatementStack()
+            .push_execute(
+                self.spec.get_sql("upsert_receipt"),
+                id=receipt.id,
+                title=receipt.title,
+                created_at=receipt.created_at,
+            )
+            .push_execute(
+                self.spec.get_sql("merge_participants"),
+                receipt_id=receipt.id,
+                participants=Jsonb(
+                    _construct_participants_parameters(receipt)
+                ),
+            )
+            .push_execute(
+                self.spec.get_sql("merge_line_items"),
+                receipt_id=receipt.id,
+                line_items=Jsonb(_construct_line_items_parameters(receipt)),
+            )
+            .push_execute(
+                self.spec.get_sql("merge_assignments"),
+                assignments=Jsonb(_construct_assignments_parameters(receipt)),
+            )
+        )
+
+        await self.driver.execute_stack(stack)
+
+
+def _map_receipt(row: dict[str, Any]) -> Receipt: ...
+
+
+class _ParticipantsParamaters(TypedDict):
+    user_id: UserID
+    is_owner: bool
+
+
+class _LineItemsParamaters(TypedDict):
+    id: LineItemID
+    name: LineItemName
+    unit_price: Decimal
+    total_amount: Decimal
+
+
+class _AssignmentsParamaters(TypedDict):
+    line_item_id: LineItemID
+    user_id: UserID
+    kind: AssignmentKind
+    amount: Decimal
+
+
+def _construct_participants_parameters(
+    receipt: Receipt,
+) -> tuple[_ParticipantsParamaters, ...]:
+    return tuple(
+        {"user_id": user_id, "is_owner": user_id == receipt.owner_id}
+        for user_id in receipt.participant_ids
+    )
+
+
+def _construct_line_items_parameters(
+    receipt: Receipt,
+) -> tuple[_LineItemsParamaters, ...]:
+    return tuple(
+        {
+            "id": line_item.id,
+            "name": line_item.name,
+            "total_amount": line_item.total_amount.as_decimal(),
+            "unit_price": line_item.unit_price.as_decimal(),
+        }
+        for line_item in receipt.items
+    )
+
+
+def _construct_assignments_parameters(
+    receipt: Receipt,
+) -> list[_AssignmentsParamaters]:
+    assignments = []
+
+    for line_item in receipt.items:
+        assignments.extend(
+            {
+                "kind": AssignmentKind.CONSUMER,
+                "line_item_id": line_item.id,
+                "use_id": user_id,
+                "amount": amount.as_decimal(),
+            }
+            for user_id, amount in line_item.consumptions.items()
+        )
+        assignments.extend(
+            {
+                "kind": AssignmentKind.PAYER,
+                "line_item_id": line_item.id,
+                "use_id": user_id,
+                "amount": amount.as_decimal(),
+            }
+            for user_id, amount in line_item.payments.items()
+        )
+
+    return assignments

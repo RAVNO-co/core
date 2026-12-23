@@ -1,23 +1,25 @@
 import asyncio
 
 from core.application.common.database import (
+    ReceiptDBGatewayI,
     TransactionManagerI,
     UserDBGatewayI,
 )
 from core.di import container
-from core.domain.services import CreateDummyUser
-from core.domain.value_objects import UserNickname
+from core.domain.services import CreateRealUser, CreateReceipt
 
 
 async def run() -> None:
-    user = CreateDummyUser()(UserNickname("Матвей"))
+    author = CreateRealUser()("Матвей")
+    receipt = CreateReceipt()(author, "Пиво")
     async with container() as session_container:
-        transaciton_manager = await session_container.get(TransactionManagerI)
-        gateway = await session_container.get(UserDBGatewayI)
+        user_gateway = await session_container.get(UserDBGatewayI)
+        receipt_gateway = await session_container.get(ReceiptDBGatewayI)
+        transaction_manager = await session_container.get(TransactionManagerI)
 
-        async with transaciton_manager:
-            await gateway.upsert(user)
-            print(await gateway.select(id=user.id))
+        async with transaction_manager:
+            await user_gateway.upsert(author)
+            await receipt_gateway.upsert(receipt)
 
 
 asyncio.run(run())

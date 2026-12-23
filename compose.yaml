@@ -4,6 +4,7 @@ name: ravno-development
 services:
   database:
     image: postgres:alpine
+    command: "-c log_statement=all"
     ports:
       - 5432:5432
     environment:

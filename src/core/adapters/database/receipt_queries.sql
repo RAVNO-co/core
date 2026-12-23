@@ -48,23 +48,28 @@ DO UPDATE SET title = :title;
 
 -- name: merge_participants
 -- param: receipt_id uuid
--- param: participant_ids list[uuid]
+-- param: participants
 MERGE INTO participants
 USING (
-    SELECT user_id
-    -- unnest() is used to populate src with multiple
-    -- Rows without pasting raw sql in application
-    FROM unnest(:participant_ids) AS user_id
+    SELECT
+        user_id,
+        is_owner
+    FROM jsonb_to_recordset(:participants)
+        AS item (
+            user_id UUID,
+            is_owner BOOLEAN
+        )
+
 ) AS src
     ON (
         participants.receipt_id = :receipt_id
         AND participants.user_id = src.user_id
     )
 WHEN MATCHED THEN
-    DO NOTHING
+    UPDATE SET is_owner = src.is_owner
 WHEN NOT MATCHED BY TARGET THEN
-    INSERT (receipt_id, user_id)
-    VALUES (:receipt_id, src.user_id)
+    INSERT (receipt_id, user_id, is_owner)
+    VALUES (:receipt_id, src.user_id, src.is_owner)
 WHEN NOT MATCHED BY SOURCE
 AND participants.receipt_id = :receipt_id
 THEN
@@ -73,7 +78,7 @@ THEN
 
 -- name: merge_line_items
 -- param: receipt_id uuid
--- param: line_items: list[LineItem]
+-- param: line_items
 MERGE INTO line_items
 USING (
     SELECT
@@ -108,12 +113,12 @@ WHEN NOT MATCHED BY TARGET THEN
         src.total_amount
     )
 WHEN NOT MATCHED BY SOURCE
-AND target.receipt_id = :receipt_id
+AND line_items.receipt_id = :receipt_id
 THEN
     DELETE;
 
 -- name: merge_assignments
--- param: assignments: list[Assingment]
+-- param: assignments
 MERGE INTO assignments
 USING (
     SELECT

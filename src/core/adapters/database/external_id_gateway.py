@@ -10,7 +10,7 @@ from core.application.common.database import (
 from core.domain.value_objects import ExternalID, UserID
 
 
-def load_users_sql(spec: SQLSpec) -> None:
+def load_external_ids_sql(spec: SQLSpec) -> None:
     path = Path(__file__).parent / "external_id_queries.sql"
     spec.load_sql_files(path)
 
@@ -28,3 +28,12 @@ class ExternalIDDBGateway(ExternalIDDBGatewayI):
         )
         user_id = await self.driver.select_value(query)
         return UserID(user_id)
+
+    async def insert(self, user_id: UserID, external_id: ExternalID) -> None:
+        query = self.spec.get_sql("insert_external_id")
+        await self.driver.execute(
+            query,
+            user_id=user_id,
+            provider=external_id.provider,
+            id=external_id.id,
+        )
