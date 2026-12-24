@@ -92,18 +92,7 @@ def test_receipt_creation(
     assert not receipt.items
 
 
-def test_attachment_creation(
-    create_attachment: CreateAttachment,
-    attachment_data: AttachmentData,
-) -> None:
-    attachment = create_attachment(attachment_data["file_path"])
-    generated_name, generated_suffix = attachment.file_path.rsplit(".", 1)
-
-    assert Path(attachment_data["file_path"]).suffix == f".{generated_suffix}"
-    UUID(hex=generated_name)
-
-
-def test_attachment_with_unsupported_content(
+def test_create_attachment_rejects_unsupported_content(
     create_attachment: CreateAttachment,
 ) -> None:
     path = FilePath(File().file_name(file_type=FileType.TEXT))
@@ -112,7 +101,7 @@ def test_attachment_with_unsupported_content(
         create_attachment(path)
 
 
-def test_attachment_with_unknown_content(
+def test_create_attachment_rejects_unknown_content(
     create_attachment: CreateAttachment,
 ) -> None:
     path = FilePath(f"{Text().color()}.{Text().color()}")
@@ -136,14 +125,19 @@ def test_attachment_with_unknown_content(
         ),
     ],
 )
-def test_attachment_detection_type(
+def test_create_attachment_with_correct_source(
     create_attachment: CreateAttachment,
     file_path: FilePath,
     attachment_type: AttachmentType,
+    attachment_data: AttachmentData,
 ) -> None:
     attachment = create_attachment(file_path)
+    generated_name, generated_suffix = attachment.file_path.rsplit(".", 1)
 
     assert attachment.attachment_type == attachment_type
+    assert Path(attachment_data["file_path"]).suffix == f".{generated_suffix}"
+    assert attachment.attachment_type == attachment_type
+    UUID(hex=generated_name)
 
 
 def test_agent_message_creation(

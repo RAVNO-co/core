@@ -1,11 +1,5 @@
-from __future__ import annotations
-
-from typing import TYPE_CHECKING
-
 from core.domain.exceptions import DomainError
-
-if TYPE_CHECKING:
-    from messages.domain.value_objects import FilePath
+from messages.domain.value_objects import FilePath    
 
 
 class UnknownContentTypeError(DomainError):
