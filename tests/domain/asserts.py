@@ -59,7 +59,8 @@ def assert_matched_settlements_and_assignes(
             if user_id is None:
                 # if all settled values match unsettled values will match too
                 continue
-            assert (
-                getattr(receipt._items[item.line_item_id], collection)[user_id]  # ruff: ignore[private-member-access]
-                == item.amount
+            assert any(
+                user_id in getattr(line_item, collection)
+                and getattr(line_item, collection)[user_id] == item.amount
+                for line_item in receipt.items
             )

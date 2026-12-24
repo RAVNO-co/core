@@ -13,6 +13,9 @@ from .settlement import (
     Settlement as Settlement,
 )
 from .settlement import (
+    SettlementItem as SettlementItem,
+)
+from .settlement import (
     TransactionInstructions as TransactionInstructions,
 )
 from .types import (
