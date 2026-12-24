@@ -35,7 +35,6 @@ from tests.domain.asserts import assert_matched_settlements_and_assignes
 from tests.domain.setups import fulfill_receipt
 from tests.mocks import (
     AgentMessageData,
-    AttachmentData,
     LineItemData,
     RealUserFactory,
     ReceiptData,
@@ -129,14 +128,12 @@ def test_create_attachment_with_correct_source(
     create_attachment: CreateAttachment,
     file_path: FilePath,
     attachment_type: AttachmentType,
-    attachment_data: AttachmentData,
 ) -> None:
     attachment = create_attachment(file_path)
     generated_name, generated_suffix = attachment.file_path.rsplit(".", 1)
 
     assert attachment.attachment_type == attachment_type
-    assert Path(attachment_data["file_path"]).suffix == f".{generated_suffix}"
-    assert attachment.attachment_type == attachment_type
+    assert Path(file_path).suffix == f".{generated_suffix}"
     UUID(hex=generated_name)
 
 

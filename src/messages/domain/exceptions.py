@@ -1,5 +1,5 @@
 from core.domain.exceptions import DomainError
-from messages.domain.value_objects import FilePath    
+from messages.domain.value_objects import FilePath
 
 
 class UnknownContentTypeError(DomainError):
