@@ -1,6 +1,10 @@
+from pathlib import Path
 from typing import Literal
+from uuid import UUID
 
 import pytest
+from mimesis import File, Text
+from mimesis.enums import FileType
 
 from core.domain.exceptions import (
     AccessDeniedError,
@@ -17,14 +21,26 @@ from core.domain.services import (
     FormPaymentTable,
     FormTransactionInstructions,
 )
+from messages.domain.exceptions import (
+    UnknownContentTypeError,
+    UnsupportedContentTypeError,
+)
+from messages.domain.services import (
+    CreateAgentMessage,
+    CreateAttachment,
+    CreateUserMessage,
+)
+from messages.domain.value_objects import AttachmentType, FilePath
 from tests.domain.asserts import assert_matched_settlements_and_assignes
 from tests.domain.setups import fulfill_receipt
 from tests.mocks import (
+    AgentMessageData,
     LineItemData,
     RealUserFactory,
     ReceiptData,
     ReceiptFactory,
     UserData,
+    UserMessageData,
 )
 
 
@@ -75,6 +91,83 @@ def test_receipt_creation(
     assert not receipt.items
 
 
+def test_create_attachment_rejects_unsupported_content(
+    create_attachment: CreateAttachment,
+) -> None:
+    path = FilePath(File().file_name(file_type=FileType.TEXT))
+
+    with pytest.raises(UnsupportedContentTypeError):
+        create_attachment(path)
+
+
+def test_create_attachment_rejects_unknown_content(
+    create_attachment: CreateAttachment,
+) -> None:
+    path = FilePath(f"{Text().color()}.{Text().color()}")
+
+    with pytest.raises(UnknownContentTypeError):
+        create_attachment(path)
+
+
+@pytest.mark.parametrize(
+    ("file_path", "attachment_type"),
+    [
+        pytest.param(
+            FilePath(File().file_name(file_type=FileType.IMAGE)),
+            AttachmentType.PHOTO,
+            id="photo",
+        ),
+        pytest.param(
+            FilePath(File().file_name(file_type=FileType.AUDIO)),
+            AttachmentType.AUDIO,
+            id="audio",
+        ),
+    ],
+)
+def test_create_attachment_with_correct_source(
+    create_attachment: CreateAttachment,
+    file_path: FilePath,
+    attachment_type: AttachmentType,
+) -> None:
+    attachment = create_attachment(file_path)
+    generated_name, generated_suffix = attachment.file_path.rsplit(".", 1)
+
+    assert attachment.attachment_type == attachment_type
+    assert Path(file_path).suffix == f".{generated_suffix}"
+    UUID(hex=generated_name)
+
+
+def test_agent_message_creation(
+    create_agent_message: CreateAgentMessage,
+    agent_message_data: AgentMessageData,
+) -> None:
+    agent_message = create_agent_message(
+        text=agent_message_data["text"],
+        receipt_id=agent_message_data["receipt_id"],
+    )
+    assert agent_message.text == agent_message_data["text"]
+    assert agent_message.receipt_id == agent_message_data["receipt_id"]
+
+
+def test_user_message_creation(
+    create_user_message: CreateUserMessage,
+    real_user_factory: RealUserFactory,
+    user_message_data: UserMessageData,
+) -> None:
+    author = real_user_factory(id=user_message_data["author_id"])
+
+    user_message = create_user_message(
+        text=user_message_data["text"],
+        attachments=user_message_data["attachments"],
+        author=author,
+        receipt_id=user_message_data["receipt_id"],
+    )
+    assert user_message.text == user_message_data["text"]
+    assert user_message.attachments == user_message_data["attachments"]
+    assert user_message.author_id == author.id
+    assert user_message.receipt_id == user_message_data["receipt_id"]
+
+
 @pytest.mark.parametrize(
     ("table_factory", "assignments"),
     [
@@ -117,7 +210,7 @@ def test_transaction_intructions_cover_all_payments(
     form_transaction_instructions: FormTransactionInstructions,
     receipt_factory: ReceiptFactory,
 ) -> None:
-    receipt = fulfill_receipt(receipt_factory(min_collection_lenght=1))
+    receipt = fulfill_receipt(receipt_factory(min_collection_length=1))
 
     instructions = form_transaction_instructions(receipt)
 
@@ -136,7 +229,7 @@ def test_transiction_intructioins_is_filled_check(
 ) -> None:
     with pytest.raises(ReceiptNotFullyFilledError):
         _ = form_transaction_instructions(
-            receipt_factory(min_collection_lenght=5)
+            receipt_factory(min_collection_length=5)
         )
 
 
