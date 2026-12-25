@@ -12,7 +12,7 @@ from core.application.common.database import (
     ReceiptFilters,
 )
 from core.application.common.database.receipt_gateway import ManyReceiptFilters
-from core.domain.models import Receipt
+from core.domain.models import LineItem, Receipt
 from core.domain.value_objects import (
     AssignmentKind,
     LineItemID,
@@ -72,25 +72,55 @@ class ReceiptDBGateway(ReceiptDBGatewayI):
             .push_execute(
                 self.spec.get_sql("merge_participants"),
                 receipt_id=receipt.id,
-                participants=Jsonb(
-                    _construct_participants_parameters(receipt)
-                ),
+                participants=Jsonb(_construct_participants_parameter(receipt)),
             )
             .push_execute(
                 self.spec.get_sql("merge_line_items"),
                 receipt_id=receipt.id,
-                line_items=Jsonb(_construct_line_items_parameters(receipt)),
+                line_items=Jsonb(_construct_line_items_parameter(receipt)),
             )
             .push_execute(
                 self.spec.get_sql("merge_assignments"),
-                assignments=Jsonb(_construct_assignments_parameters(receipt)),
+                assignments=Jsonb(_construct_assignments_parameter(receipt)),
+                line_items_ids=_construct_line_items_ids_parameter(receipt),
             )
         )
 
         await self.driver.execute_stack(stack)
 
 
-def _map_receipt(row: dict[str, Any]) -> Receipt: ...
+def _map_receipt(row: dict[str, Any]) -> Receipt:
+    receipt = Receipt(
+        row["id"],
+        row["title"],
+        row["owner_id"],
+        row["created_at"],
+        set(row["participants"]),
+        {},
+    )
+    for item_data in row["line_items"] or ():
+        item = LineItem(
+            item_data["id"],
+            item_data["name"],
+            item_data["total_amount"],
+            item_data["unit_price"],
+        )
+        receipt.append_item(item)
+        for assignment_data in item_data["assignments"] or ():
+            if assignment_data["kind"] == "consumer":
+                receipt.assign_consumption(
+                    item.id,
+                    assignment_data["user_id"],
+                    assignment_data["amount"],
+                )
+            else:
+                receipt.assign_consumption(
+                    item.id,
+                    assignment_data["user_id"],
+                    assignment_data["amount"],
+                )
+
+    return receipt
 
 
 class _ParticipantsParamaters(TypedDict):
@@ -112,7 +142,7 @@ class _AssignmentsParamaters(TypedDict):
     amount: Decimal
 
 
-def _construct_participants_parameters(
+def _construct_participants_parameter(
     receipt: Receipt,
 ) -> tuple[_ParticipantsParamaters, ...]:
     return tuple(
@@ -121,7 +151,7 @@ def _construct_participants_parameters(
     )
 
 
-def _construct_line_items_parameters(
+def _construct_line_items_parameter(
     receipt: Receipt,
 ) -> tuple[_LineItemsParamaters, ...]:
     return tuple(
@@ -135,7 +165,7 @@ def _construct_line_items_parameters(
     )
 
 
-def _construct_assignments_parameters(
+def _construct_assignments_parameter(
     receipt: Receipt,
 ) -> list[_AssignmentsParamaters]:
     assignments = []
@@ -161,3 +191,10 @@ def _construct_assignments_parameters(
         )
 
     return assignments
+
+
+def _construct_line_items_ids_parameter(
+    receipt: Receipt,
+) -> list[LineItemID]:
+
+    return [line_item.id for line_item in receipt.items]

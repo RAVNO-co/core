@@ -4,6 +4,11 @@ SELECT
     receipts.title,
     receipts.created_at,
     (
+        SELECT participants.user_id
+        FROM participants
+        WHERE participants.receipt_id = receipts.id AND participants.is_owner
+    ) AS owner_id,
+    (
         SELECT array_agg(participants.user_id)
         FROM participants
         WHERE participants.receipt_id = receipts.id
@@ -118,6 +123,7 @@ THEN
     DELETE;
 
 -- name: merge_assignments
+-- param: line_items_ids list[uuid] Used to delete assignments from empty items
 -- param: assignments
 MERGE INTO assignments
 USING (
@@ -151,6 +157,6 @@ WHEN NOT MATCHED BY TARGET THEN
         src.amount
     )
 WHEN NOT MATCHED BY SOURCE
-AND assignments.line_item_id = src.line_item_id
+AND assignments.line_item_id = any(:line_items_ids)
 THEN
     DELETE;

@@ -20,6 +20,7 @@ async def run() -> None:
         async with transaction_manager:
             await user_gateway.upsert(author)
             await receipt_gateway.upsert(receipt)
+        print(await receipt_gateway.select_many(10))
 
 
 asyncio.run(run())
