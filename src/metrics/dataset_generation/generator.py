@@ -89,7 +89,7 @@ class TestGenerator:
             items = [
                 SettlementItem(
                     name=LineItemName(pos.name),
-                    amount=Amount(Decimal(random.randint(5, 30)).scaleb(-1)),
+                    amount=Amount(Decimal(random.randint(5, 3000) / 1000)),
                     price=Money(Decimal(pos.price)),
                 )
                 for pos in (random.choice(menu.items) for _ in range(1, 5))
