@@ -1,6 +1,6 @@
 from collections.abc import AsyncIterator
 
-from dishka import Provider, Scope, provide
+from dishka import AnyOf, Provider, Scope, provide
 from sqlspec import SQLSpec
 from sqlspec.adapters.psycopg import (
     PsycopgAsyncConfig,
@@ -29,13 +29,19 @@ from core.settings import DatabaseSettings
 class DatabaseProvider(Provider):
     scope = Scope.REQUEST
 
-    user_db_gateway = provide(UserDBGateway, provides=UserDBGatewayI)
-    receipts_db_gateway = provide(ReceiptDBGateway, provides=ReceiptDBGatewayI)
+    user_db_gateway = provide(
+        UserDBGateway, provides=AnyOf[UserDBGatewayI, UserDBGateway]
+    )
+    receipts_db_gateway = provide(
+        ReceiptDBGateway, provides=AnyOf[ReceiptDBGatewayI, ReceiptDBGateway]
+    )
     external_id_db_gateway = provide(
-        ExternalIDDBGateway, provides=ExternalIDDBGatewayI
+        ExternalIDDBGateway,
+        provides=AnyOf[ExternalIDDBGatewayI, ExternalIDDBGateway],
     )
     transaction_manager = provide(
-        TransactionManager, provides=TransactionManagerI
+        TransactionManager,
+        provides=AnyOf[TransactionManagerI, TransactionManager],
     )
 
     @provide
@@ -73,6 +79,7 @@ class DatabaseProvider(Provider):
             # We are relying on external pgbouncer
             driver_features={"enable_pooling": False},
         )
+        await config.migrate_up()
         try:
             yield config
         finally:

@@ -4,12 +4,14 @@ from typing import Any, Unpack
 
 from sqlspec import SQLSpec
 from sqlspec.adapters.psycopg import PsycopgAsyncDriver
+from sqlspec.exceptions import NotFoundError
 
 from core.application.common.database import (
     MultipleUsersFilters,
     UserDBGatewayI,
     UserFilters,
 )
+from core.application.common.database.user_gateway import UserNotFoundError
 from core.domain.models import DummyUser, RealUser, User
 
 
@@ -28,7 +30,11 @@ class UserDBGateway(UserDBGatewayI):
         if "id" in filters:
             query = query.where_eq("id", filters["id"])
 
-        answer = await self.driver.select_one(query)
+        try:
+            answer = await self.driver.select_one(query)
+        except NotFoundError as err:
+            raise UserNotFoundError from err
+
         return _map_user(answer)
 
     async def select_many(

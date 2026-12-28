@@ -1,5 +1,5 @@
+# Setup for development purposes only!
 name: ravno-development
-
 
 services:
   database:

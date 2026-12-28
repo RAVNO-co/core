@@ -13,10 +13,10 @@ lint:
 	hadolint Dockerfile -t style
 
 test:
-	poetry run pytest
+	poetry run pytest --keep-containers
 
 coverage:
-	poetry run pytest --cov=src --cov-report=term-missing:skip-covered
+	poetry run pytest --keep-containers --cov=src --cov-report=term-missing:skip-covered
 
 make-migration:
 	poetry run sqlspec create-migration

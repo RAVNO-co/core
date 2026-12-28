@@ -6,10 +6,12 @@ from typing import Any, TypedDict, Unpack
 from psycopg.types.json import Jsonb
 from sqlspec import SQLSpec, StatementStack
 from sqlspec.adapters.psycopg import PsycopgAsyncDriver
+from sqlspec.exceptions import NotFoundError
 
 from core.application.common.database import (
     ReceiptDBGatewayI,
     ReceiptFilters,
+    ReceiptNotFoundError,
 )
 from core.application.common.database.receipt_gateway import ManyReceiptFilters
 from core.domain.models import LineItem, Receipt
@@ -37,7 +39,11 @@ class ReceiptDBGateway(ReceiptDBGatewayI):
         if "id" in filters:
             query = query.where_eq("id", filters["id"])
 
-        answer = await self.driver.select_one(query)
+        try:
+            answer = await self.driver.select_one(query)
+        except NotFoundError as err:
+            raise ReceiptNotFoundError from err
+
         return _map_receipt(answer)
 
     async def select_many(
@@ -175,7 +181,7 @@ def _construct_assignments_parameter(
             {
                 "kind": AssignmentKind.CONSUMER,
                 "line_item_id": line_item.id,
-                "use_id": user_id,
+                "user_id": user_id,
                 "amount": amount.as_decimal(),
             }
             for user_id, amount in line_item.consumptions.items()
@@ -184,7 +190,7 @@ def _construct_assignments_parameter(
             {
                 "kind": AssignmentKind.PAYER,
                 "line_item_id": line_item.id,
-                "use_id": user_id,
+                "user_id": user_id,
                 "amount": amount.as_decimal(),
             }
             for user_id, amount in line_item.payments.items()
