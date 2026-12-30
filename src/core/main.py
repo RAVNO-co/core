@@ -22,9 +22,10 @@ async def run() -> None:
         receipt_gateway = await session_container.get(ReceiptDBGatewayI)
         transaction_manager = await session_container.get(TransactionManagerI)
 
-        await user_gateway.upsert(author)
-        await external_id_gateway.insert(author.id, external_id)
-        await external_id_gateway.insert(author.id, external_id)
+        async with transaction_manager:
+            async with transaction_manager:
+                await user_gateway.upsert(author)
+                await external_id_gateway.insert(author.id, external_id)
         print(await receipt_gateway.select_many(10))
 
 

@@ -28,7 +28,7 @@ class DummyUserFactory(Protocol):
     def __call__(self, **fields: Unpack[UserData]) -> DummyUser: ...
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def user_data_factory(mimesis_field: Field) -> UserDataFactory:
     def factory(**fields: Unpack[UserData]) -> UserData:
         schema = Schema(
@@ -51,7 +51,7 @@ def user_data(user_data_factory: UserDataFactory) -> UserData:
 create_real_user = CreateRealUser()
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def real_user_factory(user_data_factory: UserDataFactory) -> RealUserFactory:
     def factory(**fields: Unpack[UserData]) -> RealUser:
         fields = user_data_factory(**fields)
@@ -70,7 +70,7 @@ def real_user(real_user_factory: RealUserFactory) -> RealUser:
 create_dummy_user = CreateDummyUser()
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def dummy_user_factory(user_data_factory: UserDataFactory) -> DummyUserFactory:
     def factory(**fields: Unpack[UserData]) -> DummyUser:
         fields = user_data_factory(**fields)

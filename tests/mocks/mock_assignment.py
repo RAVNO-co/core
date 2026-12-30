@@ -48,7 +48,7 @@ def assignment_schema_factory(
     return schema
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def assignment_data_factory(mimesis_field: Field) -> AssignmentDataFactory:
     def factory(
         max_amount: float | Amount = DEFAULT_MAX_AMOUNT,

@@ -2,6 +2,7 @@ from collections.abc import Sequence
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, TypedDict, Unpack
+from uuid import UUID
 
 from psycopg.types.json import Jsonb
 from sqlspec import SQLSpec, StatementStack
@@ -16,9 +17,11 @@ from core.application.common.database import (
 from core.application.common.database.receipt_gateway import ManyReceiptFilters
 from core.domain.models import LineItem, Receipt
 from core.domain.value_objects import (
+    Amount,
     AssignmentKind,
     LineItemID,
     LineItemName,
+    Money,
     ReceiptID,
     UserID,
 )
@@ -55,10 +58,10 @@ class ReceiptDBGateway(ReceiptDBGatewayI):
         query = self.spec.get_sql("select_receipt")
         if "participant_ids" in filters:
             query = query.where_in(
-                "participant_ids", filters["participant_ids"]
+                "receipt_participant_filter.user_id",
+                filters["participant_ids"],
             )
 
-        query = query.order_by("id")
         if cursor is not None:
             query = query.where_gt("id", cursor)
         query = query.limit(limit)
@@ -97,36 +100,42 @@ class ReceiptDBGateway(ReceiptDBGatewayI):
 
 def _map_receipt(row: dict[str, Any]) -> Receipt:
     receipt = Receipt(
-        row["id"],
-        row["title"],
-        row["owner_id"],
-        row["created_at"],
-        set(row["participants"]),
-        {},
+        id=row["id"],
+        title=row["title"],
+        owner_id=row["owner_id"],
+        created_at=row["created_at"],
+        participant_ids=set(row["participant_ids"]),
+        _items={},
     )
     for item_data in row["line_items"] or ():
         item = LineItem(
-            item_data["id"],
-            item_data["name"],
-            item_data["total_amount"],
-            item_data["unit_price"],
+            id=LineItemID(UUID(item_data["id"])),
+            name=item_data["name"],
+            total_amount=Amount(
+                _decimal_from_database(item_data["total_amount"])
+            ),
+            unit_price=Money(_decimal_from_database(item_data["unit_price"])),
         )
         receipt.append_item(item)
         for assignment_data in item_data["assignments"] or ():
+            assignment_kwargs = {
+                "line_item_id": item.id,
+                "user_id": UserID(UUID(assignment_data["user_id"])),
+                "amount": Amount(
+                    _decimal_from_database(assignment_data["amount"])
+                ),
+            }
             if assignment_data["kind"] == "consumer":
-                receipt.assign_consumption(
-                    item.id,
-                    assignment_data["user_id"],
-                    assignment_data["amount"],
-                )
+                receipt.assign_consumption(**assignment_kwargs)
             else:
-                receipt.assign_consumption(
-                    item.id,
-                    assignment_data["user_id"],
-                    assignment_data["amount"],
-                )
+                receipt.assign_payment(**assignment_kwargs)
 
     return receipt
+
+
+# TODO: add msgspec serialisation
+def _decimal_from_database(value: Decimal | float | int | str) -> Decimal:
+    return value if isinstance(value, Decimal) else Decimal(str(value))
 
 
 class _ParticipantsParamaters(TypedDict):

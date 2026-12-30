@@ -27,7 +27,7 @@ class Receipt:
     owner_id: UserID
     created_at: Annotated[datetime, Timezone(...)]
 
-    participant_ids: Annotated[set[UserID], Doc("author_id included")]
+    participant_ids: Annotated[set[UserID], Doc("owner_id included")]
     _items: dict[LineItemID, LineItem] = field(default_factory=dict)
 
     @property

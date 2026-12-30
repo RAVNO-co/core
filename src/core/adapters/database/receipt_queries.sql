@@ -1,5 +1,5 @@
 -- name: select_receipt
-SELECT
+SELECT DISTINCT
     receipts.id,
     receipts.title,
     receipts.created_at,
@@ -12,7 +12,7 @@ SELECT
         SELECT array_agg(participants.user_id)
         FROM participants
         WHERE participants.receipt_id = receipts.id
-    ) AS participants,
+    ) AS participant_ids,
     (
         SELECT
             array_agg(
@@ -38,7 +38,10 @@ SELECT
         FROM line_items
         WHERE line_items.receipt_id = receipts.id
     ) AS line_items
-FROM receipts;
+FROM receipts
+JOIN participants AS receipt_participant_filter
+    ON receipt_participant_filter.receipt_id = receipts.id
+ORDER BY receipts.id;
 
 
 -- name: upsert_receipt

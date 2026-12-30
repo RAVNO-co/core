@@ -1,6 +1,4 @@
-import random
 from collections.abc import AsyncGenerator
-from uuid import uuid4
 
 import pytest
 import pytest_asyncio
@@ -20,72 +18,63 @@ from core.adapters.database.receipt_gateway import ReceiptDBGateway
 from core.adapters.database.transaction_manager import TransactionManager
 from core.adapters.database.user_gateway import UserDBGateway
 from core.di.providers import DatabaseProvider
-from core.domain.value_objects import (
-    ExternalID,
-    ExternalUserID,
-    IntegrationProvider,
-)
 from core.settings import DatabaseSettings
-from tests.mocks import RealUserFactory, ReceiptFactory
+
+from .mocks import (
+    SavedReceiptFactory,
+    SavedUserFactory,
+    saved_receipt_factory,
+    saved_user_factory,
+)
+
+__all__ = [
+    "SavedReceiptFactory",
+    "SavedUserFactory",
+    "saved_receipt_factory",
+    "saved_user_factory",
+]
 
 
 def pytest_configure(config: pytest.Config) -> None:
     register_plugins(config, "postgres")
 
 
-@pytest_asyncio.fixture(autouse=True)
-async def seed_datababase(
-    receipt_factory: ReceiptFactory,
-    real_user_factory: RealUserFactory,
-    user_gateway: UserDBGateway,
-    external_id_gateway: ExternalIDDBGateway,
-    receipt_gateway: ReceiptDBGateway,
-    transaction_manager: TransactionManager,
+SEEDED_DATABASE_SIZE = 5
+
+
+@pytest_asyncio.fixture(autouse=True, scope="session")
+async def seed_database(
+    saved_receipt_factory: SavedReceiptFactory,
+    saved_user_factory: SavedUserFactory,
 ) -> None:
-    for _ in range(5):
-        receipt = receipt_factory()
-        users = tuple(
-            real_user_factory(id=user_id)
-            for user_id in receipt.participant_ids
-        )
-        external_ids = tuple(
-            ExternalID(
-                id=ExternalUserID(uuid4()),
-                provider=random.choice(tuple(IntegrationProvider)),
-            )
-            for _ in range(len(users))
-        )
-
-        async with transaction_manager:
-            await user_gateway.bulk_upsert(users)
-            for user, external_id in zip(users, external_ids, strict=True):
-                await external_id_gateway.insert(user.id, external_id)
-            await receipt_gateway.upsert(receipt)
+    for _ in range(SEEDED_DATABASE_SIZE):
+        await saved_receipt_factory()
+        await saved_user_factory()
 
 
-@pytest_asyncio.fixture
+@pytest.fixture(scope="session")
 async def user_gateway(container: AsyncContainer) -> UserDBGateway:
     return await container.get(UserDBGateway)
 
 
-@pytest_asyncio.fixture
+@pytest.fixture(scope="session")
 async def receipt_gateway(container: AsyncContainer) -> ReceiptDBGateway:
     return await container.get(ReceiptDBGateway)
 
 
-@pytest_asyncio.fixture
+@pytest.fixture(scope="session")
 async def external_id_gateway(
     container: AsyncContainer,
 ) -> ExternalIDDBGateway:
     return await container.get(ExternalIDDBGateway)
 
 
-@pytest_asyncio.fixture
+@pytest.fixture(scope="session")
 async def transaction_manager(container: AsyncContainer) -> TransactionManager:
     return await container.get(TransactionManager)
 
 
-@pytest_asyncio.fixture
+@pytest.fixture(scope="session")
 async def container(
     config_provider: Provider,
 ) -> AsyncGenerator[AsyncContainer]:
@@ -96,7 +85,7 @@ async def container(
     await request_container.close()
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def config_provider(postgres_service: PostgresService) -> Provider:
     class SettingsProvider(Provider):
         scope = Scope.APP

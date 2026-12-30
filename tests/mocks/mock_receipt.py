@@ -79,7 +79,7 @@ def receipt_schema_factory(
     return schema
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def receipt_data_factory(mimesis_field: Field) -> ReceiptDataFactory:
     def factory(
         min_collection_lenght: int = 0, **fields: Unpack[ReceiptData]
@@ -103,7 +103,7 @@ def receipt_data(receipt_data_factory: ReceiptDataFactory) -> ReceiptData:
 create_receipt = CreateReceipt()
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def receipt_factory(
     receipt_data_factory: ReceiptDataFactory,
     real_user_factory: RealUserFactory,

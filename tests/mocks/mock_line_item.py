@@ -74,7 +74,7 @@ def line_item_schema_factory(
     return schema
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def line_item_data_factory(mimesis_field: Field) -> LineItemDataFactory:
     def factory(
         min_collection_lenght: int = 0, **fields: Unpack[LineItemData]
@@ -109,7 +109,7 @@ def map_mock_line_item(data: LineItemData) -> LineItem:
     return item
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def line_item_factory(
     line_item_data_factory: LineItemDataFactory,
 ) -> LineItemFactory:
