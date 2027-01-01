@@ -113,8 +113,8 @@ ignore = [
 "tests/*" = [
     "assert", # Asserts are essential for tests
     "suspicious-non-cryptographic-random-usage", # Tests does not need cryptographic random
-    "too-many-arguments", # Do not trigger on interactors DI
-    "too-many-positional-arguments" # Do not trigger on interactors DI
+    "too-many-parameters", # Do not trigger on interactors DI
+    "too-many-positional-parameters" # Do not trigger on interactors DI
 ]
 "src/core/adapters/agent/tools/*" = [
     "line-too-long"  #  Tools docstrings is used by llm and should have exact formatting

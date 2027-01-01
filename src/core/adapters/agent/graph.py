@@ -29,7 +29,7 @@ AgentGraph = CompiledStateGraph[
 
 
 def request_receipt(
-    state: ReceiptModificationState,  # ruff: ignore[unused-function-argument]
+    state: ReceiptModificationState,  # ruff: ignore[unused-function-parameter]
 ) -> dict[str, list[AIMessage]]:
     return {
         "messages": [
@@ -70,15 +70,27 @@ def create_agent_graph(
         tools, parallel_tool_calls=False
     )
 
-    async def llm_call(
-        state: ReceiptModificationState,
-    ) -> dict[str, list[BaseMessage]]:
-        messages: list[BaseMessage] = [
+    async def llm_call(state: ReceiptModificationState):
+        messages = [
             SystemMessage(content=system_prompt_template.render()),
             *state["messages"],
         ]
 
-        return {"messages": [await model_with_tools.ainvoke(messages)]}
+        response = await model_with_tools.ainvoke(messages)
+
+        tool_calls = response.tool_calls
+
+        print(
+            "LLM TOOL CALLS:",
+            [(call["name"], call["args"]) for call in tool_calls],
+        )
+
+        if len(tool_calls) > 1:
+            raise RuntimeError(
+                f"Model returned {len(tool_calls)} parallel tool calls"
+            )
+
+        return {"messages": [response]}
 
     graph = StateGraph[
         ReceiptModificationState,
