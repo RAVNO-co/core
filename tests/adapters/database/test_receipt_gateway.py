@@ -90,3 +90,14 @@ async def test_multiple_receipts_selection_by_participant_ids(
     assert len(selected_receipts) == len(existing_receipts)
     for receipt in selected_receipts:
         assert existing_receipts[receipt.id] == receipt
+
+
+async def test_multiple_non_existend_receipts_selection(
+    real_user: RealUser,
+    receipt_gateway: ReceiptDBGateway,
+) -> None:
+    selected_receipts = await receipt_gateway.select_many(
+        MULTIPLE_RECEIPTS_LIMIT, participant_ids=(real_user.id,)
+    )
+
+    assert not selected_receipts

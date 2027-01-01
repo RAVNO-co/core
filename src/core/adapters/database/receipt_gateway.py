@@ -57,9 +57,12 @@ class ReceiptDBGateway(ReceiptDBGatewayI):
     ) -> Sequence[Receipt]:
         query = self.spec.get_sql("select_receipt")
         if "participant_ids" in filters:
+            receipt_ids = await self.driver.select(
+                self.spec.get_sql("select_participant_receipt_ids"),
+                participant_ids=list(filters["participant_ids"]),
+            )
             query = query.where_in(
-                "receipt_participant_filter.user_id",
-                filters["participant_ids"],
+                "id", tuple(row["id"] for row in receipt_ids)
             )
 
         if cursor is not None:
@@ -111,19 +114,15 @@ def _map_receipt(row: dict[str, Any]) -> Receipt:
         item = LineItem(
             id=LineItemID(UUID(item_data["id"])),
             name=item_data["name"],
-            total_amount=Amount(
-                _decimal_from_database(item_data["total_amount"])
-            ),
-            unit_price=Money(_decimal_from_database(item_data["unit_price"])),
+            total_amount=Amount(Decimal(item_data["total_amount"])),
+            unit_price=Money(Decimal(item_data["unit_price"])),
         )
         receipt.append_item(item)
         for assignment_data in item_data["assignments"] or ():
             assignment_kwargs = {
                 "line_item_id": item.id,
                 "user_id": UserID(UUID(assignment_data["user_id"])),
-                "amount": Amount(
-                    _decimal_from_database(assignment_data["amount"])
-                ),
+                "amount": Amount(Decimal(assignment_data["amount"])),
             }
             if assignment_data["kind"] == "consumer":
                 receipt.assign_consumption(**assignment_kwargs)
@@ -131,11 +130,6 @@ def _map_receipt(row: dict[str, Any]) -> Receipt:
                 receipt.assign_payment(**assignment_kwargs)
 
     return receipt
-
-
-# TODO: add msgspec serialisation
-def _decimal_from_database(value: Decimal | float | int | str) -> Decimal:
-    return value if isinstance(value, Decimal) else Decimal(str(value))
 
 
 class _ParticipantsParamaters(TypedDict):

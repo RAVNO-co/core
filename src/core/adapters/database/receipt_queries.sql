@@ -1,5 +1,5 @@
 -- name: select_receipt
-SELECT DISTINCT
+SELECT
     receipts.id,
     receipts.title,
     receipts.created_at,
@@ -19,15 +19,16 @@ SELECT DISTINCT
                 jsonb_build_object(
                     'id', line_items.id,
                     'name', line_items.name,
-                    'unit_price', line_items.unit_price,
-                    'total_amount', line_items.total_amount,
+                    -- psycopg maps numeric values to float
+                    'unit_price', line_items.unit_price::TEXT,
+                    'total_amount', line_items.total_amount::TEXT,
                     'assignments', (
                         SELECT
                             jsonb_agg(
                                 jsonb_build_object(
                                     'user_id', assignments.user_id,
                                     'kind', assignments.kind,
-                                    'amount', assignments.amount
+                                    'amount', assignments.amount::TEXT
                                 )
                             )
                         FROM assignments
@@ -39,9 +40,15 @@ SELECT DISTINCT
         WHERE line_items.receipt_id = receipts.id
     ) AS line_items
 FROM receipts
-JOIN participants AS receipt_participant_filter
-    ON receipt_participant_filter.receipt_id = receipts.id
 ORDER BY receipts.id;
+
+
+-- name: select_participant_receipt_ids
+-- param: participant_ids list[uuid]
+SELECT DISTINCT receipts.id
+FROM receipts
+INNER JOIN participants on participants.receipt_id = receipts.id
+WHERE participants.user_id = ANY(:participant_ids);
 
 
 -- name: upsert_receipt
