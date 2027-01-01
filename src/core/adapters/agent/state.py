@@ -10,6 +10,13 @@ from core.domain.models import Receipt, User
 
 NoStructuredResponse = type(None)
 
+def receipt_reducer(
+    _current_receipt: Receipt, updated_receipt: Receipt
+) -> Receipt:
+    # Agent invokes with max_concurency=1 so race_condition not possible
+    # But langchain's LastValue reducer invokes error to prevent races
+    # Custom reducer is a workaround
+    return updated_receipt
 
 class InvokeState(TypedDict):
     messages: Required[
@@ -20,7 +27,7 @@ class InvokeState(TypedDict):
 
 
 class ReceiptModificationState(AgentState[NoStructuredResponse]):
-    receipt: Required[Receipt]
+    receipt: Annotated[Required[Receipt], receipt_reducer]
     participants: Required[list[User]]
 
 
